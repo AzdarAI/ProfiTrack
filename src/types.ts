@@ -133,3 +133,9 @@ export interface GalleryPhoto {
   kegiatan: string;
   tanggal: string;
 }
+
+export interface CartItem {
+  id_produk: number;
+  qty: number;
+}
+

@@ -2,9 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createSeedDB } from '../data/doyami';
 import {
+  buildCartOrderText,
   buildCSVContent,
   buildDetailItems,
   buildSQLDump,
+  buildWhatsAppCartUrl,
   calcCashSummary,
   canAccessPage,
   filterByPeriod,
@@ -115,3 +117,66 @@ test('formatRupiah formats positive, zero, and negative amounts cleanly', () => 
   assert.equal(formatRupiah(18000), 'Rp 18.000');
   assert.equal(formatRupiah(-50000), '-Rp 50.000');
 });
+
+test('real Doyami catalog photos are strictly 1-to-1 unique, food-only, and exclude people/ads', () => {
+  const db = createSeedDB();
+  assert.equal(db.produk.length, 21);
+  const withPhoto = db.produk.filter((p) => Boolean(p.foto_produk));
+  const withoutPhoto = db.produk.filter((p) => !p.foto_produk);
+  assert.equal(withPhoto.length, 8);
+  assert.equal(withoutPhoto.length, 13);
+
+  const uniqueUrls = new Set(withPhoto.map((p) => p.foto_produk));
+  assert.equal(uniqueUrls.size, withPhoto.length, 'Catalog product photos must be unique (1-to-1)');
+
+  const forbidden = [
+    '20.38.52',
+    '20.38.45',
+    '20.38.39',
+    '20.38.40',
+    '20.38.47',
+    '20.38.56',
+    '20.45.55',
+    '20.46.00',
+    '20.46.02',
+    '20.45.38',
+    'images_e48e7056',
+  ];
+  for (const prod of withPhoto) {
+    for (const token of forbidden) {
+      assert.ok(
+        !prod.foto_produk!.includes(token),
+        `Forbidden people/ad/group image "${token}" used for #${prod.id_produk} ${prod.nama_produk}`
+      );
+    }
+  }
+
+  const byId = new Map(db.produk.map((p) => [p.id_produk, p.foto_produk || '']));
+  assert.ok(byId.get(2)!.includes('image_81247a77.png'));
+  assert.ok(byId.get(3)!.includes('/assets/catalog/mie_kelor_soto.jpg'));
+  assert.ok(byId.get(5)!.includes('Foto_Pempek_Krispy__2__800x800'));
+  assert.ok(byId.get(6)!.includes('image_04f51ff6.png'));
+  assert.ok(byId.get(7)!.includes('/assets/catalog/pempek_krispy_kunyit.jpg'));
+  assert.ok(byId.get(8)!.includes('/assets/catalog/pempek_krispy_pandan.jpg'));
+  assert.ok(byId.get(10)!.includes('Foto_Wedang_Kelor_1_'));
+  assert.ok(byId.get(11)!.includes('/assets/catalog/wedang_jahe.jpg'));
+});
+
+test('buildCartOrderText and buildWhatsAppCartUrl generate accurate itemized WA order', () => {
+  const lines = [
+    { nama: 'Mie Kelor Rasa Bawang', kemasan: 'Pouch 100g', harga: 18000, qty: 2 },
+    { nama: 'Ximilu Kelor', kemasan: 'Cup 300ml', harga: 15000, qty: 1 },
+  ];
+  const text = buildCartOrderText(lines, 'Budi', 'Jakabaring Palembang');
+  assert.ok(text.includes('Mie Kelor Rasa Bawang'));
+  assert.ok(text.includes('Rp 36.000'));
+  assert.ok(text.includes('Rp 15.000'));
+  assert.ok(text.includes('Rp 51.000'));
+  assert.ok(text.includes('Budi'));
+  assert.ok(text.includes('Jakabaring Palembang'));
+
+  const url = buildWhatsAppCartUrl('6281376834444', lines, 'Budi', 'Jakabaring Palembang');
+  assert.ok(url.startsWith('https://wa.me/6281376834444?text='));
+  assert.ok(decodeURIComponent(url).includes('Rp 51.000'));
+});
+

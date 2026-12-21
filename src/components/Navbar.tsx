@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Bell, ChevronDown, LogOut, Menu, Moon, Sun, User, X } from 'lucide-react';
+import { Bell, ChevronDown, LogOut, Menu, Moon, ShoppingCart, Sun, User, X } from 'lucide-react';
 import type { AppPage, Pengguna, ThemeMode, ViewRole } from '../types';
 import { BrandLogo } from './UI';
 import { DOYAMI_PROFILE } from '../data/doyami';
@@ -17,6 +17,8 @@ interface NavbarProps {
   theme: ThemeMode;
   unverifiedIn: number;
   unverifiedOut: number;
+  cartCount?: number;
+  onOpenCart?: () => void;
   onNavigate: (page: AppPage) => void;
   onToggleTheme: () => void;
   onOpenLogin: () => void;
@@ -31,6 +33,8 @@ export function Navbar({
   theme,
   unverifiedIn,
   unverifiedOut,
+  cartCount = 0,
+  onOpenCart,
   onNavigate,
   onToggleTheme,
   onOpenLogin,
@@ -328,13 +332,41 @@ export function Navbar({
           )}
 
           {role === 'guest' && (
-            <button
-              type="button"
-              onClick={onOpenLogin}
-              className="pt-btn-cta h-9 px-4 rounded-lg text-xs font-bold whitespace-nowrap"
-            >
-              Masuk Staff
-            </button>
+            <>
+              {onOpenCart && (
+                <button
+                  type="button"
+                  onClick={onOpenCart}
+                  className="relative h-9 px-3 rounded-lg flex items-center gap-1.5 text-xs font-bold border whitespace-nowrap transition-opacity hover:opacity-95"
+                  style={{
+                    borderColor: 'rgba(220, 229, 211, 0.28)',
+                    backgroundColor: 'rgba(24, 36, 21, 0.16)',
+                  }}
+                  aria-label={`Keranjang belanja ${cartCount} item`}
+                >
+                  <ShoppingCart className="w-4 h-4" />
+                  <span>Keranjang</span>
+                  {cartCount > 0 && (
+                    <span
+                      className="min-w-[18px] h-[18px] px-1 rounded-full font-mono-tabular text-[10px] font-bold flex items-center justify-center"
+                      style={{
+                        backgroundColor: 'var(--accent)',
+                        color: 'var(--accent-text)',
+                      }}
+                    >
+                      {cartCount}
+                    </span>
+                  )}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onOpenLogin}
+                className="pt-btn-cta h-9 px-4 rounded-lg text-xs font-bold whitespace-nowrap"
+              >
+                Masuk Staff
+              </button>
+            </>
           )}
         </div>
       </header>
@@ -397,13 +429,40 @@ export function Navbar({
               )}
             </button>
           ) : (
-            <button
-              type="button"
-              onClick={onOpenLogin}
-              className="pt-btn-cta px-3 h-9 rounded-lg text-xs font-bold whitespace-nowrap"
-            >
-              Masuk
-            </button>
+            <div className="flex items-center gap-1.5">
+              {onOpenCart && (
+                <button
+                  type="button"
+                  onClick={onOpenCart}
+                  aria-label={`Keranjang belanja ${cartCount} item`}
+                  className="relative w-10 h-10 rounded-lg flex items-center justify-center border"
+                  style={{
+                    borderColor: 'rgba(220, 229, 211, 0.28)',
+                    backgroundColor: 'rgba(24, 36, 21, 0.16)',
+                  }}
+                >
+                  <ShoppingCart className="w-4 h-4" />
+                  {cartCount > 0 && (
+                    <span
+                      className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full font-mono-tabular text-[10px] font-bold flex items-center justify-center"
+                      style={{
+                        backgroundColor: 'var(--accent)',
+                        color: 'var(--accent-text)',
+                      }}
+                    >
+                      {cartCount}
+                    </span>
+                  )}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onOpenLogin}
+                className="pt-btn-cta px-3 h-9 rounded-lg text-xs font-bold whitespace-nowrap"
+              >
+                Masuk
+              </button>
+            </div>
           )}
         </div>
       </header>
@@ -480,6 +539,33 @@ export function Navbar({
                   </button>
                 );
               })}
+
+              {role === 'guest' && onOpenCart && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    onOpenCart();
+                  }}
+                  className="w-full min-h-[44px] px-3 rounded-lg flex items-center justify-between text-sm font-semibold text-left"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <ShoppingCart className="w-4 h-4" />
+                    Keranjang Pesanan
+                  </span>
+                  {cartCount > 0 && (
+                    <span
+                      className="px-2 py-0.5 rounded-full font-mono-tabular text-[11px] font-bold"
+                      style={{
+                        backgroundColor: 'var(--accent)',
+                        color: 'var(--accent-text)',
+                      }}
+                    >
+                      {cartCount}
+                    </span>
+                  )}
+                </button>
+              )}
 
               {role === 'owner' && (
                 <button

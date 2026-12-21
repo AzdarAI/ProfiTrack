@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import type {
   AppPage,
+  CartItem,
   ExpenseCategory,
   IncomeChannel,
   PaymentMethod,
   Pemasukan,
   Pengguna,
+  Produk,
   ProductCategory,
   ProfiTrackDB,
   ThemeMode,
@@ -20,10 +22,12 @@ import {
   generateKodeTransaksi,
 } from './utils/finance';
 import {
+  loadCart,
   loadDB,
   loadSession,
   loadTheme,
   resetDB,
+  saveCart,
   saveDB,
   saveSession,
   saveTheme,
@@ -43,7 +47,7 @@ import {
   AdminRiwayatView,
   AdminRingkasanView,
 } from './components/AdminViews';
-import { EtalasePublikView, TentangDoyamiView } from './components/PublicViews';
+import { CartDrawer, EtalasePublikView, TentangDoyamiView } from './components/PublicViews';
 
 export default function App() {
   const [db, setDb] = useState<ProfiTrackDB>(() => loadDB());
@@ -89,6 +93,8 @@ export default function App() {
   const [progress, setProgress] = useState(0);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [notaTr, setNotaTr] = useState<Pemasukan | null>(null);
+  const [cart, setCart] = useState<CartItem[]>(() => loadCart());
+  const [cartOpen, setCartOpen] = useState(false);
 
   const currentUser: Pengguna | null =
     role === 'guest'
@@ -109,6 +115,11 @@ export default function App() {
   useEffect(() => {
     saveDB(db);
   }, [db]);
+
+  // Persist buyer cart to localStorage
+  useEffect(() => {
+    saveCart(cart);
+  }, [cart]);
 
   // Persist session
   useEffect(() => {
@@ -191,6 +202,43 @@ export default function App() {
     setDb(fresh);
     notify('Data demo berhasil dikembalikan ke kondisi awal.', 'ok');
   };
+
+  // --- Buyer Cart Handlers ---
+  const addToCart = (product: Produk, qty = 1) => {
+    const addQty = Math.max(1, Math.floor(qty));
+    setCart((prev) => {
+      const existing = prev.find((c) => c.id_produk === product.id_produk);
+      if (existing) {
+        return prev.map((c) =>
+          c.id_produk === product.id_produk ? { ...c, qty: c.qty + addQty } : c
+        );
+      }
+      return [...prev, { id_produk: product.id_produk, qty: addQty }];
+    });
+    notify(`${product.nama_produk} ditambahkan ke keranjang (${addQty}).`, 'ok');
+  };
+
+  const updateCartQty = (productId: number, qty: number) => {
+    if (qty <= 0) {
+      setCart((prev) => prev.filter((c) => c.id_produk !== productId));
+      return;
+    }
+    setCart((prev) =>
+      prev.map((c) => (c.id_produk === productId ? { ...c, qty } : c))
+    );
+  };
+
+  const removeFromCart = (productId: number) => {
+    setCart((prev) => prev.filter((c) => c.id_produk !== productId));
+    notify('Item dihapus dari keranjang.', 'info');
+  };
+
+  const clearCart = () => {
+    setCart([]);
+    notify('Keranjang pesanan dikosongkan.', 'info');
+  };
+
+  const totalCartCount = cart.reduce((sum, item) => sum + item.qty, 0);
 
   // --- CRUD Handlers ---
   const nextSeqId = (arr: number[]) => (arr.length ? Math.max(...arr) + 1 : 1);
@@ -519,6 +567,8 @@ export default function App() {
           theme={theme}
           unverifiedIn={counts.unverifiedMasuk}
           unverifiedOut={counts.unverifiedKeluar}
+          cartCount={totalCartCount}
+          onOpenCart={() => setCartOpen(true)}
           onNavigate={navigate}
           onToggleTheme={handleToggleTheme}
           onOpenLogin={() => setPage('login')}
@@ -571,6 +621,9 @@ export default function App() {
         {page === 'katalog' && (
           <EtalasePublikView
             products={db.produk}
+            cart={cart}
+            onAddToCart={addToCart}
+            onOpenCart={() => setCartOpen(true)}
             onOpenAbout={() => navigate('tentang')}
             onNotify={notify}
           />
@@ -720,6 +773,17 @@ export default function App() {
         products={db.produk}
         kasirNama={kasirNama}
         onClose={() => setNotaTr(null)}
+      />
+
+      <CartDrawer
+        open={cartOpen}
+        cart={cart}
+        products={db.produk}
+        onClose={() => setCartOpen(false)}
+        onUpdateQty={updateCartQty}
+        onRemove={removeFromCart}
+        onClear={clearCart}
+        onNotify={notify}
       />
 
       <ToastContainer

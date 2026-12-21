@@ -281,6 +281,42 @@ export function buildWhatsAppOrderUrl(
   return `https://wa.me/${waIntl}?text=${encodeURIComponent(text)}`;
 }
 
+export function buildCartOrderText(
+  cartLines: { nama: string; kemasan: string; harga: number; qty: number }[],
+  customerName?: string,
+  addressNote?: string
+): string {
+  if (!cartLines.length) {
+    return 'Halo UMKM Doyami, saya ingin memesan produk Mie Kelor / Pempek Krispy / Wedang Herbal.';
+  }
+  const total = cartLines.reduce((sum, item) => sum + item.harga * item.qty, 0);
+  const lines = [
+    'Halo UMKM Doyami, saya ingin memesan:',
+    '',
+    ...cartLines.map(
+      (item, idx) =>
+        `${idx + 1}. ${item.nama} (${item.kemasan}) × ${item.qty} = ${formatRupiah(item.harga * item.qty)}`
+    ),
+    '',
+    `Total Estimasi: *${formatRupiah(total)}*`,
+  ];
+  if (customerName?.trim()) lines.push(`Nama Pemesan: ${customerName.trim()}`);
+  if (addressNote?.trim()) lines.push(`Catatan / Alamat: ${addressNote.trim()}`);
+  lines.push('', 'Mohon konfirmasi ketersediaan dan ongkir. Terima kasih!');
+  return lines.join('\n');
+}
+
+export function buildWhatsAppCartUrl(
+  waIntl: string,
+  cartLines: { nama: string; kemasan: string; harga: number; qty: number }[],
+  customerName?: string,
+  addressNote?: string
+): string {
+  return `https://wa.me/${waIntl}?text=${encodeURIComponent(
+    buildCartOrderText(cartLines, customerName, addressNote)
+  )}`;
+}
+
 export function buildCSVContent(
   periodLabel: string,
   incomes: Pemasukan[],

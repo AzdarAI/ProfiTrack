@@ -1,39 +1,94 @@
-import React, { useState } from 'react';
-import { Copy, ExternalLink, MapPin, MessageCircle, Search } from 'lucide-react';
-import type { Produk } from '../types';
+import React, { useEffect, useState } from 'react';
+import {
+  Copy,
+  ExternalLink,
+  MapPin,
+  MessageCircle,
+  Minus,
+  Plus,
+  Search,
+  ShoppingCart,
+  Trash2,
+  X,
+} from 'lucide-react';
+import type { CartItem, Produk } from '../types';
 import {
   DOYAMI_ASSETS,
   DOYAMI_GALLERY,
   DOYAMI_PROFILE,
   PRODUCT_CATEGORIES,
 } from '../data/doyami';
-import { buildWhatsAppOrderUrl, formatRupiah } from '../utils/finance';
+import {
+  buildCartOrderText,
+  buildWhatsAppCartUrl,
+  buildWhatsAppOrderUrl,
+  formatRupiah,
+} from '../utils/finance';
 import { Modal, ProductImage } from './UI';
 
 export function EtalasePublikView({
   products,
+  cart,
+  onAddToCart,
+  onOpenCart,
   onOpenAbout,
   onNotify,
 }: {
   products: Produk[];
+  cart: CartItem[];
+  onAddToCart: (product: Produk, qty?: number) => void;
+  onOpenCart: () => void;
   onOpenAbout: () => void;
   onNotify: (msg: string, tone?: 'ok' | 'info' | 'warn') => void;
 }) {
   const [cat, setCat] = useState('ALL');
   const [search, setSearch] = useState('');
   const [detail, setDetail] = useState<Produk | null>(null);
+  const [detailQty, setDetailQty] = useState(1);
 
-  const list = products.filter((p) => {
-    if (!p.status_aktif) return false;
-    const okC = cat === 'ALL' || p.kategori === cat;
-    const q = search.trim().toLowerCase();
-    const okS =
-      !q ||
-      p.nama_produk.toLowerCase().includes(q) ||
-      p.komposisi.toLowerCase().includes(q) ||
-      p.kategori.toLowerCase().includes(q);
-    return okC && okS;
-  });
+  const list = products
+    .filter((p) => {
+      if (!p.status_aktif) return false;
+      const okC = cat === 'ALL' || p.kategori === cat;
+      const q = search.trim().toLowerCase();
+      const okS =
+        !q ||
+        p.nama_produk.toLowerCase().includes(q) ||
+        p.komposisi.toLowerCase().includes(q) ||
+        p.kategori.toLowerCase().includes(q);
+      return okC && okS;
+    })
+    .sort((a, b) => {
+      const aHas = Boolean(a.foto_produk);
+      const bHas = Boolean(b.foto_produk);
+      if (aHas === bHas) return 0;
+      return aHas ? -1 : 1;
+    });
+
+  const withPhotoList = list.filter((p) => Boolean(p.foto_produk));
+  const withoutPhotoList = list.filter((p) => !p.foto_produk);
+
+  const getProductImageMeta = (src?: string) => {
+    if (!src) {
+      return { className: 'w-full h-full object-cover object-center', bg: 'var(--surface-alt)' };
+    }
+    if (src.includes('image_81247a77.png')) {
+      return { className: 'w-full h-full object-contain p-1.5', bg: '#1D2021' };
+    }
+    return { className: 'w-full h-full object-contain p-2', bg: '#F4EFE4' };
+  };
+
+  const cartQtyMap = new Map(cart.map((c) => [c.id_produk, c.qty]));
+  const totalCartItems = cart.reduce((sum, item) => sum + item.qty, 0);
+  const totalCartAmount = cart.reduce((sum, item) => {
+    const prod = products.find((p) => p.id_produk === item.id_produk);
+    return sum + (prod ? prod.harga_jual * item.qty : 0);
+  }, 0);
+
+  const openDetail = (p: Produk) => {
+    setDetail(p);
+    setDetailQty(1);
+  };
 
   const handleCopyInfo = (p: Produk) => {
     const text = `${p.nama_produk} (${p.kemasan} - ${formatRupiah(p.harga_jual)}) — UMKM Doyami WA ${DOYAMI_PROFILE.waDisplay}`;
@@ -48,7 +103,7 @@ export function EtalasePublikView({
   };
 
   return (
-    <div className="space-y-6">
+    <div className={`space-y-6 ${totalCartItems > 0 ? 'pb-20' : ''}`}>
       {/* Hero Banner with Authentic Flatlay Photo */}
       <section
         className="rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 border items-stretch"
@@ -90,6 +145,19 @@ export function EtalasePublikView({
               <MessageCircle className="w-4 h-4" />
               Pesan via WhatsApp
             </a>
+            <button
+              type="button"
+              onClick={onOpenCart}
+              className="px-4 py-2.5 rounded-lg text-sm font-semibold border inline-flex items-center gap-2 whitespace-nowrap transition-opacity hover:opacity-90"
+              style={{
+                borderColor: 'rgba(220, 229, 211, 0.36)',
+                backgroundColor: 'rgba(24, 36, 21, 0.24)',
+                color: 'var(--header-text)',
+              }}
+            >
+              <ShoppingCart className="w-4 h-4" />
+              Keranjang{totalCartItems > 0 ? ` (${totalCartItems})` : ''}
+            </button>
             <button
               type="button"
               onClick={onOpenAbout}
@@ -181,68 +249,237 @@ export function EtalasePublikView({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {list.map((p) => (
-            <article
-              key={p.id_produk}
-              className="pt-surface rounded-2xl overflow-hidden flex flex-col"
-            >
-              <div
-                className="relative h-44 overflow-hidden flex items-center justify-center"
-                style={{
-                  backgroundColor: 'var(--surface-alt)',
-                  borderBottom: '1px solid var(--border)',
-                }}
-              >
-                <ProductImage
-                  src={p.foto_produk}
-                  alt={p.nama_produk}
-                  kategori={p.kategori}
-                  className="w-full h-full object-cover object-center"
-                />
-                <span
-                  className="absolute bottom-2 right-2 px-2 py-0.5 rounded-md font-mono-tabular text-[11px] font-bold"
-                  style={{
-                    backgroundColor: 'rgba(24, 36, 21, 0.84)',
-                    color: '#DCE5D3',
-                  }}
-                >
-                  {p.kemasan}
-                </span>
-              </div>
+        <div className="space-y-8">
+          {withPhotoList.length > 0 && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {withPhotoList.map((p) => {
+                const inCartQty = cartQtyMap.get(p.id_produk) || 0;
+                const imgMeta = getProductImageMeta(p.foto_produk);
+                return (
+                  <article
+                    key={p.id_produk}
+                    className="pt-surface rounded-2xl overflow-hidden flex flex-col"
+                  >
+                    <div
+                      className="relative h-56 overflow-hidden flex items-center justify-center cursor-pointer"
+                      style={{
+                        backgroundColor: imgMeta.bg,
+                        borderBottom: '1px solid var(--border)',
+                      }}
+                      onClick={() => openDetail(p)}
+                    >
+                      <ProductImage
+                        src={p.foto_produk}
+                        alt={p.nama_produk}
+                        kategori={p.kategori}
+                        className={`${imgMeta.className} transition-transform duration-300 hover:scale-[1.03]`}
+                      />
+                      {inCartQty > 0 && (
+                        <span
+                          className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md font-mono-tabular text-[11px] font-bold"
+                          style={{
+                            backgroundColor: 'var(--accent)',
+                            color: 'var(--accent-text)',
+                          }}
+                        >
+                          Di keranjang: {inCartQty}
+                        </span>
+                      )}
+                      <span
+                        className="absolute bottom-2 right-2 px-2 py-0.5 rounded-md font-mono-tabular text-[11px] font-bold"
+                        style={{
+                          backgroundColor: 'rgba(24, 36, 21, 0.84)',
+                          color: '#DCE5D3',
+                        }}
+                      >
+                        {p.kemasan}
+                      </span>
+                    </div>
 
-              <div className="p-4 flex flex-col flex-1 gap-2">
-                <div className="text-[11px] font-mono-tabular" style={{ color: 'var(--muted)' }}>
-                  {p.kategori} · {p.label_info.slice(0, 2).join(' · ')}
-                </div>
-                <h2 className="text-base font-extrabold leading-snug">{p.nama_produk}</h2>
-                <p
-                  className="text-xs leading-relaxed line-clamp-2 flex-1"
-                  style={{ color: 'var(--muted)' }}
-                >
-                  {p.komposisi}
-                </p>
+                    <div className="p-4 flex flex-col flex-1 gap-2">
+                      <div className="text-[11px] font-mono-tabular" style={{ color: 'var(--muted)' }}>
+                        {p.kategori} · {p.label_info.slice(0, 2).join(' · ')}
+                      </div>
+                      <h2
+                        className="text-base font-extrabold leading-snug cursor-pointer hover:opacity-85"
+                        onClick={() => openDetail(p)}
+                      >
+                        {p.nama_produk}
+                      </h2>
+                      <p
+                        className="text-xs leading-relaxed line-clamp-2 flex-1"
+                        style={{ color: 'var(--muted)' }}
+                      >
+                        {p.komposisi}
+                      </p>
+                      <div
+                        className="pt-3 mt-1 space-y-2.5"
+                        style={{ borderTop: '1px solid var(--border)' }}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span
+                            className="font-mono-tabular text-base font-extrabold"
+                            style={{ color: 'var(--accent-ink)' }}
+                          >
+                            {formatRupiah(p.harga_jual)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => openDetail(p)}
+                            className="text-xs font-semibold underline-offset-2 hover:underline"
+                            style={{ color: 'var(--muted)' }}
+                          >
+                            Lihat Detail
+                          </button>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => onAddToCart(p, 1)}
+                          className="pt-btn-cta w-full py-2 px-3 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5"
+                        >
+                          <ShoppingCart className="w-3.5 h-3.5" />
+                          Tambah ke Keranjang
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+
+          {withoutPhotoList.length > 0 && (
+            <section className="space-y-4">
+              {withPhotoList.length > 0 && (
                 <div
-                  className="flex items-center justify-between gap-2 pt-3 mt-1"
-                  style={{ borderTop: '1px solid var(--border)' }}
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pt-2 pb-3"
+                  style={{ borderBottom: '1px solid var(--border)' }}
                 >
-                  <span
-                    className="font-mono-tabular text-base font-extrabold"
-                    style={{ color: 'var(--accent-ink)' }}
-                  >
-                    {formatRupiah(p.harga_jual)}
+                  <h2 className="text-base font-extrabold">
+                    Produk Lainnya ({withoutPhotoList.length})
+                  </h2>
+                  <span className="text-xs" style={{ color: 'var(--muted)' }}>
+                    Foto produk sedang dilengkapi · Tetap bisa dipesan via keranjang
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => setDetail(p)}
-                    className="pt-btn-cta px-3.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap"
-                  >
-                    Detail & Pesan
-                  </button>
                 </div>
+              )}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {withoutPhotoList.map((p) => {
+                  const inCartQty = cartQtyMap.get(p.id_produk) || 0;
+                  return (
+                    <article
+                      key={p.id_produk}
+                      className="pt-surface rounded-2xl overflow-hidden flex flex-col"
+                    >
+                      <div
+                        className="relative h-40 overflow-hidden flex items-center justify-center cursor-pointer"
+                        style={{
+                          backgroundColor: 'var(--surface-alt)',
+                          borderBottom: '1px solid var(--border)',
+                        }}
+                        onClick={() => openDetail(p)}
+                      >
+                        <ProductImage
+                          src={p.foto_produk}
+                          alt={p.nama_produk}
+                          kategori={p.kategori}
+                          className="w-full h-full object-cover object-center"
+                        />
+                        {inCartQty > 0 && (
+                          <span
+                            className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md font-mono-tabular text-[11px] font-bold"
+                            style={{
+                              backgroundColor: 'var(--accent)',
+                              color: 'var(--accent-text)',
+                            }}
+                          >
+                            Di keranjang: {inCartQty}
+                          </span>
+                        )}
+                        <span
+                          className="absolute bottom-2 right-2 px-2 py-0.5 rounded-md font-mono-tabular text-[11px] font-bold"
+                          style={{
+                            backgroundColor: 'rgba(24, 36, 21, 0.84)',
+                            color: '#DCE5D3',
+                          }}
+                        >
+                          {p.kemasan}
+                        </span>
+                      </div>
+
+                      <div className="p-4 flex flex-col flex-1 gap-2">
+                        <div className="text-[11px] font-mono-tabular" style={{ color: 'var(--muted)' }}>
+                          {p.kategori} · {p.label_info.slice(0, 2).join(' · ')}
+                        </div>
+                        <h2
+                          className="text-base font-extrabold leading-snug cursor-pointer hover:opacity-85"
+                          onClick={() => openDetail(p)}
+                        >
+                          {p.nama_produk}
+                        </h2>
+                        <p
+                          className="text-xs leading-relaxed line-clamp-2 flex-1"
+                          style={{ color: 'var(--muted)' }}
+                        >
+                          {p.komposisi}
+                        </p>
+                        <div
+                          className="pt-3 mt-1 space-y-2.5"
+                          style={{ borderTop: '1px solid var(--border)' }}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span
+                              className="font-mono-tabular text-base font-extrabold"
+                              style={{ color: 'var(--accent-ink)' }}
+                            >
+                              {formatRupiah(p.harga_jual)}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => openDetail(p)}
+                              className="text-xs font-semibold underline-offset-2 hover:underline"
+                              style={{ color: 'var(--muted)' }}
+                            >
+                              Lihat Detail
+                            </button>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => onAddToCart(p, 1)}
+                            className="pt-btn-cta w-full py-2 px-3 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5"
+                          >
+                            <ShoppingCart className="w-3.5 h-3.5" />
+                            Tambah ke Keranjang
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
-            </article>
-          ))}
+            </section>
+          )}
+        </div>
+      )}
+
+      {/* Floating Cart Summary Bar */}
+      {totalCartItems > 0 && (
+        <div className="fixed bottom-4 right-4 left-4 sm:left-auto z-[120] flex justify-end no-print">
+          <button
+            type="button"
+            onClick={onOpenCart}
+            className="pt-btn-cta w-full sm:w-auto px-5 py-3 rounded-xl font-bold text-sm flex items-center justify-between sm:justify-center gap-4 border"
+            style={{
+              borderColor: 'rgba(24, 36, 21, 0.2)',
+              boxShadow: '0 10px 28px rgba(24, 36, 21, 0.36)',
+            }}
+          >
+            <span className="inline-flex items-center gap-2">
+              <ShoppingCart className="w-4 h-4" />
+              <span>Keranjang ({totalCartItems})</span>
+            </span>
+            <span className="font-mono-tabular">{formatRupiah(totalCartAmount)}</span>
+          </button>
         </div>
       )}
 
@@ -257,14 +494,17 @@ export function EtalasePublikView({
         {detail && (
           <div className="space-y-4">
             <div
-              className="h-56 rounded-xl overflow-hidden flex items-center justify-center border"
-              style={{ backgroundColor: 'var(--surface-alt)', borderColor: 'var(--border)' }}
+              className="h-64 rounded-xl overflow-hidden flex items-center justify-center border"
+              style={{
+                backgroundColor: getProductImageMeta(detail.foto_produk).bg,
+                borderColor: 'var(--border)',
+              }}
             >
               <ProductImage
                 src={detail.foto_produk}
                 alt={detail.nama_produk}
                 kategori={detail.kategori}
-                className="w-full h-full object-cover"
+                className={getProductImageMeta(detail.foto_produk).className}
               />
             </div>
 
@@ -289,7 +529,44 @@ export function EtalasePublikView({
               Sumber referensi: {detail.sumber_data}
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-2 pt-1">
+            {/* Qty & Add to Cart */}
+            <div className="flex flex-col sm:flex-row gap-2">
+              <div
+                className="flex items-center justify-between rounded-lg border px-2 py-1 sm:w-32"
+                style={{ borderColor: 'var(--border-strong)', backgroundColor: 'var(--surface-alt)' }}
+              >
+                <button
+                  type="button"
+                  aria-label="Kurangi jumlah"
+                  onClick={() => setDetailQty((q) => Math.max(1, q - 1))}
+                  className="w-8 h-8 rounded-md flex items-center justify-center hover:opacity-80"
+                >
+                  <Minus className="w-4 h-4" />
+                </button>
+                <span className="font-mono-tabular text-sm font-bold">{detailQty}</span>
+                <button
+                  type="button"
+                  aria-label="Tambah jumlah"
+                  onClick={() => setDetailQty((q) => q + 1)}
+                  className="w-8 h-8 rounded-md flex items-center justify-center hover:opacity-80"
+                >
+                  <Plus className="w-4 h-4" />
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  onAddToCart(detail, detailQty);
+                  setDetail(null);
+                }}
+                className="pt-btn-cta flex-1 py-2.5 px-4 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-2"
+              >
+                <ShoppingCart className="w-4 h-4" />
+                Tambah ke Keranjang ({formatRupiah(detail.harga_jual * detailQty)})
+              </button>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2">
               <a
                 href={buildWhatsAppOrderUrl(
                   DOYAMI_PROFILE.waIntl,
@@ -299,10 +576,10 @@ export function EtalasePublikView({
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="pt-btn-cta flex-1 py-2.5 px-4 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-2"
+                className="pt-btn-hi flex-1 py-2.5 px-4 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-2"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
-                Pesan via WhatsApp ({DOYAMI_PROFILE.waDisplay})
+                Pesan Langsung via WA
               </a>
               <button
                 type="button"
@@ -316,6 +593,300 @@ export function EtalasePublikView({
           </div>
         )}
       </Modal>
+    </div>
+  );
+}
+
+export function CartDrawer({
+  open,
+  cart,
+  products,
+  onClose,
+  onUpdateQty,
+  onRemove,
+  onClear,
+  onNotify,
+}: {
+  open: boolean;
+  cart: CartItem[];
+  products: Produk[];
+  onClose: () => void;
+  onUpdateQty: (productId: number, qty: number) => void;
+  onRemove: (productId: number) => void;
+  onClear: () => void;
+  onNotify: (msg: string, tone?: 'ok' | 'info' | 'warn') => void;
+}) {
+  const [customerName, setCustomerName] = useState('');
+  const [addressNote, setAddressNote] = useState('');
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  const prodMap = new Map(products.map((p) => [p.id_produk, p]));
+  const detailedItems = cart
+    .map((entry) => {
+      const prod = prodMap.get(entry.id_produk);
+      if (!prod) return null;
+      return { ...entry, prod, subtotal: prod.harga_jual * entry.qty };
+    })
+    .filter((x): x is NonNullable<typeof x> => Boolean(x));
+
+  const totalQty = detailedItems.reduce((s, x) => s + x.qty, 0);
+  const totalAmount = detailedItems.reduce((s, x) => s + x.subtotal, 0);
+  const waLines = detailedItems.map((x) => ({
+    nama: x.prod.nama_produk,
+    kemasan: x.prod.kemasan,
+    harga: x.prod.harga_jual,
+    qty: x.qty,
+  }));
+
+  const handleCopyOrder = () => {
+    const text = buildCartOrderText(waLines, customerName, addressNote);
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard
+        .writeText(text)
+        .then(() => onNotify('Ringkasan pesanan disalin ke clipboard.', 'ok'))
+        .catch(() => onNotify('Gagal menyalin ringkasan pesanan.', 'warn'));
+    } else {
+      onNotify('Ringkasan pesanan disalin ke clipboard.', 'ok');
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-[240] flex justify-end no-print">
+      <div
+        className="absolute inset-0 pt-anim-fade"
+        style={{ backgroundColor: 'var(--backdrop)' }}
+        onClick={onClose}
+      />
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-label="Keranjang Pesanan Pembeli"
+        className="relative w-full max-w-md h-full pt-surface flex flex-col border-l"
+        style={{ borderColor: 'var(--border-strong)', color: 'var(--text)' }}
+      >
+        <div className="pt-header px-5 h-16 flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-2.5">
+            <ShoppingCart className="w-5 h-5" />
+            <div>
+              <h2 className="text-sm font-extrabold leading-tight">Keranjang Pesanan</h2>
+              <div className="text-[11px] font-mono-tabular opacity-85">
+                {totalQty} item dipilih
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup keranjang"
+            className="w-9 h-9 rounded-lg flex items-center justify-center border"
+            style={{ borderColor: 'rgba(220, 229, 211, 0.28)' }}
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-4 space-y-3">
+          {!detailedItems.length ? (
+            <div className="pt-surface-alt rounded-2xl p-8 text-center space-y-3 my-6">
+              <ShoppingCart className="w-8 h-8 mx-auto opacity-50" />
+              <h3 className="text-sm font-bold">Keranjang Masih Kosong</h3>
+              <p className="text-xs leading-relaxed" style={{ color: 'var(--muted)' }}>
+                Pilih produk Mie Kelor, Pempek Krispy, Wedang Herbal, atau camilan sehat Doyami
+                dari katalog untuk membuat pesanan WhatsApp sekaligus.
+              </p>
+              <button
+                type="button"
+                onClick={onClose}
+                className="pt-btn-cta px-4 py-2 rounded-lg text-xs font-bold"
+              >
+                Lihat Katalog Menu
+              </button>
+            </div>
+          ) : (
+            <>
+              {detailedItems.map(({ prod, qty, subtotal }) => (
+                <div
+                  key={prod.id_produk}
+                  className="pt-surface-alt rounded-xl p-3 flex gap-3 items-start border"
+                  style={{ borderColor: 'var(--border)' }}
+                >
+                  <div
+                    className="w-16 h-16 rounded-lg overflow-hidden shrink-0 border"
+                    style={{
+                      backgroundColor: prod.foto_produk?.includes('image_81247a77.png')
+                        ? '#1D2021'
+                        : prod.foto_produk
+                          ? '#F4EFE4'
+                          : 'var(--surface)',
+                      borderColor: 'var(--border)',
+                    }}
+                  >
+                    <ProductImage
+                      src={prod.foto_produk}
+                      alt={prod.nama_produk}
+                      kategori={prod.kategori}
+                      className={
+                        prod.foto_produk
+                          ? 'w-full h-full object-contain p-1'
+                          : 'w-full h-full object-cover'
+                      }
+                    />
+                  </div>
+                  <div className="flex-1 min-w-0 space-y-1.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="text-xs font-extrabold leading-snug truncate">
+                          {prod.nama_produk}
+                        </div>
+                        <div
+                          className="text-[11px] font-mono-tabular"
+                          style={{ color: 'var(--muted)' }}
+                        >
+                          {prod.kemasan} · {formatRupiah(prod.harga_jual)}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onRemove(prod.id_produk)}
+                        aria-label={`Hapus ${prod.nama_produk}`}
+                        className="p-1 rounded hover:opacity-80 shrink-0"
+                        style={{ color: 'var(--danger-text)' }}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 pt-0.5">
+                      <div
+                        className="inline-flex items-center rounded-lg border"
+                        style={{
+                          borderColor: 'var(--border-strong)',
+                          backgroundColor: 'var(--surface)',
+                        }}
+                      >
+                        <button
+                          type="button"
+                          aria-label={`Kurangi ${prod.nama_produk}`}
+                          onClick={() => onUpdateQty(prod.id_produk, qty - 1)}
+                          className="w-7 h-7 flex items-center justify-center hover:opacity-80"
+                        >
+                          <Minus className="w-3 h-3" />
+                        </button>
+                        <span className="px-2.5 font-mono-tabular text-xs font-bold">{qty}</span>
+                        <button
+                          type="button"
+                          aria-label={`Tambah ${prod.nama_produk}`}
+                          onClick={() => onUpdateQty(prod.id_produk, qty + 1)}
+                          className="w-7 h-7 flex items-center justify-center hover:opacity-80"
+                        >
+                          <Plus className="w-3 h-3" />
+                        </button>
+                      </div>
+                      <span
+                        className="font-mono-tabular text-xs font-extrabold"
+                        style={{ color: 'var(--accent-ink)' }}
+                      >
+                        {formatRupiah(subtotal)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+
+              <div
+                className="pt-surface-alt rounded-xl p-3.5 space-y-2.5 border"
+                style={{ borderColor: 'var(--border)' }}
+              >
+                <div className="text-xs font-bold">Data Pengiriman (Opsional)</div>
+                <input
+                  type="text"
+                  className="pt-input text-xs"
+                  placeholder="Nama pemesan"
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                />
+                <textarea
+                  rows={2}
+                  className="pt-input text-xs"
+                  placeholder="Alamat pengiriman / catatan pesanan"
+                  value={addressNote}
+                  onChange={(e) => setAddressNote(e.target.value)}
+                />
+              </div>
+            </>
+          )}
+        </div>
+
+        {detailedItems.length > 0 && (
+          <div
+            className="p-4 space-y-3 shrink-0"
+            style={{
+              borderTop: '1px solid var(--border-strong)',
+              backgroundColor: 'var(--surface-alt)',
+            }}
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-xs font-semibold" style={{ color: 'var(--muted)' }}>
+                  Total Estimasi Belanja
+                </div>
+                <div className="text-[11px] leading-snug" style={{ color: 'var(--muted)' }}>
+                  Belum termasuk ongkir · Konfirmasi via WA
+                </div>
+              </div>
+              <div
+                className="font-mono-tabular text-lg font-extrabold whitespace-nowrap shrink-0"
+                style={{ color: 'var(--accent-ink)' }}
+              >
+                {formatRupiah(totalAmount)}
+              </div>
+            </div>
+
+            <a
+              href={buildWhatsAppCartUrl(
+                DOYAMI_PROFILE.waIntl,
+                waLines,
+                customerName,
+                addressNote
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="pt-btn-cta w-full py-2.5 px-4 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-2"
+            >
+              <MessageCircle className="w-4 h-4" />
+              Kirim Pesanan via WhatsApp ({DOYAMI_PROFILE.waDisplay})
+            </a>
+
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={handleCopyOrder}
+                className="pt-btn-neutral flex-1 py-2 px-3 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+              >
+                <Copy className="w-3.5 h-3.5" />
+                Salin Pesanan
+              </button>
+              <button
+                type="button"
+                onClick={onClear}
+                className="pt-btn-neutral py-2 px-3 rounded-lg text-xs font-semibold"
+                style={{ color: 'var(--danger-text)' }}
+              >
+                Kosongkan
+              </button>
+            </div>
+          </div>
+        )}
+      </aside>
     </div>
   );
 }
