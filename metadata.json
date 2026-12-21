@@ -1,0 +1,6 @@
+{
+  "name": "ProfiTrack — UMKM Doyami",
+  "description": "Sistem Informasi Pencatatan Keuangan Cash Basis dan Perhitungan Laba Usaha Kuliner Mikro berbasis web untuk UMKM Doyami (Doyan Kitchen) Palembang.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

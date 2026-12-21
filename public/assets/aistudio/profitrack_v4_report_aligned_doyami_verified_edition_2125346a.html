@@ -1,0 +1,2983 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark" data-annotations="on" data-viewport="desktop">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProfiTrack v4 — UMKM Doyami | Report-Aligned Wireframe</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS — PALET v3/v4 YELLOW ACCENT EDITION
+       NO PURE WHITE (#FFFFFF/#FFF), NO PURE BLACK (#000000/#000),
+       NO ORANGE (#E06D2B / #C85422)
+       ========================================================================= */
+    :root {
+      --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: ui-monospace, 'Cascadia Code', 'SFMono-Regular', Menlo, Consolas, monospace;
+      --r-xs: 6px;
+      --r-sm: 10px;
+      --r-md: 14px;
+      --r-lg: 20px;
+      --t: 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    /* TEMA 1 (DEFAULT) — DARK MORINGA & TURMERIC GOLD */
+    html[data-theme="dark"] {
+      --bg: #182415;              /* Deep Forest Moss */
+      --surface: #243520;         /* Dark Olive Slate */
+      --surface-alt: #2D4228;
+      --surface-deep: #1E2C1A;
+      --border: #3B5235;
+      --border-strong: #517049;
+      --header-bg: #243520;
+      --header-text: #DCE5D3;
+      --accent: #E6B325;          /* Golden Turmeric */
+      --accent-hover: #F0C23E;
+      --accent-border: #C49312;
+      --accent-text: #182415;     /* 8.33:1 AAA di atas #E6B325 */
+      --accent-ink: #E6B325;      /* 8.33:1 AAA di atas #182415 */
+      --highlight: #7AB34B;       /* Fresh Moringa Leaf */
+      --highlight-text: #182415;  /* 6.43:1 AA di atas #7AB34B */
+      --text: #DCE5D3;            /* 12.44:1 AAA di atas #182415 */
+      --muted: #A8B79E;
+      --warn-bg: #363014;
+      --warn-text: #E6B325;
+      --ok-bg: #203A1B;
+      --ok-text: #9AD26D;
+      --danger-bg: #3E2020;
+      --danger-text: #E09292;
+      --danger-solid: #C95B5B;
+      --info-bg: #2A3D29;
+      --info-text: #DCE5D3;
+      --anno-bg: #182415;
+      --anno-text: #E6B325;
+      --anno-border: #E6B325;
+      --shadow-sm: 0 2px 10px rgba(24, 36, 21, 0.48);
+      --shadow-md: 0 12px 32px rgba(24, 36, 21, 0.72);
+      --backdrop: rgba(24, 36, 21, 0.76);
+      --shimmer-a: #243520;
+      --shimmer-b: #2D4228;
+      --chart-in: #7AB34B;        /* Pemasukan */
+      --chart-out: #E6B325;       /* Pengeluaran */
+      --chart-profit: #DCE5D3;    /* Laba Usaha */
+      --chart-alt: #A8B79E;
+      --dev-bg: #131D11;
+      --dev-text: #DCE5D3;
+      --dev-border: #3B5235;
+    }
+
+    /* TEMA 2 — WARM OAT & TURMERIC */
+    html[data-theme="oat"] {
+      --bg: #E4D8C1;              /* Warm Oat */
+      --surface: #CFD5BF;         /* Muted Sage Clay */
+      --surface-alt: #DCD3BE;
+      --surface-deep: #D9CCB3;
+      --border: #B4B89F;
+      --border-strong: #8A6208;
+      --header-bg: #3F6A28;       /* Moringa Leaf Green */
+      --header-text: #E4D8C1;     /* 4.51:1 AA */
+      --accent: #D9A31A;          /* Warm Turmeric */
+      --accent-hover: #E3B12B;
+      --accent-border: #8A6208;
+      --accent-text: #2A1E15;     /* 7.11:1 AAA */
+      --accent-ink: #6E4D04;      /* Dark Ochre AA */
+      --highlight: #3F6A28;       /* Moringa Leaf Green */
+      --highlight-text: #E4D8C1;  /* 4.51:1 AA */
+      --text: #2A1E15;            /* 11.50:1 AAA */
+      --muted: #5C4A3A;
+      --warn-bg: #E8DCAC;
+      --warn-text: #6E4D04;
+      --ok-bg: #C1D1B0;
+      --ok-text: #244015;
+      --danger-bg: #E5C2C2;
+      --danger-text: #6E2222;
+      --danger-solid: #9E3A3A;
+      --info-bg: #CBD4BF;
+      --info-text: #2A1E15;
+      --anno-bg: #2A1E15;
+      --anno-text: #E6B325;
+      --anno-border: #8A6208;
+      --shadow-sm: 0 2px 10px rgba(42, 30, 21, 0.12);
+      --shadow-md: 0 12px 30px rgba(42, 30, 21, 0.24);
+      --backdrop: rgba(42, 30, 21, 0.5);
+      --shimmer-a: #CFD5BF;
+      --shimmer-b: #DCD3BE;
+      --chart-in: #3F6A28;
+      --chart-out: #D9A31A;
+      --chart-profit: #2A1E15;
+      --chart-alt: #5C4A3A;
+      --dev-bg: #2A1E15;
+      --dev-text: #E4D8C1;
+      --dev-border: #5C4A3A;
+    }
+
+    /* =========================================================================
+       2. RESET & BASE
+       ========================================================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    * { scrollbar-width: thin; scrollbar-color: var(--border-strong) var(--bg); }
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      overflow-x: hidden;
+      transition: background var(--t), color var(--t);
+    }
+    button, input, select, textarea { font-family: inherit; font-size: 0.88rem; color: var(--text); }
+    button { cursor: pointer; }
+    a { color: inherit; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* =========================================================================
+       3. WIREFRAME DEV BAR (DI LUAR UI ASLI WEBSITE)
+       ========================================================================= */
+    .dev-bar {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: var(--dev-bg);
+      color: var(--dev-text);
+      border-bottom: 1px solid var(--dev-border);
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      overflow-x: auto;
+      white-space: nowrap;
+      font-size: 0.72rem;
+    }
+    .dev-group { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .dev-tag {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 3px 7px;
+      border-radius: 4px;
+      background: var(--highlight);
+      color: var(--highlight-text);
+      font-size: 0.65rem;
+    }
+    .dev-btn, .dev-select {
+      padding: 4px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--dev-border);
+      background: rgba(220, 229, 211, 0.08);
+      color: var(--dev-text);
+      font-size: 0.71rem;
+      font-weight: 700;
+      transition: all var(--t);
+    }
+    .dev-select { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+    .dev-btn:hover { background: rgba(220, 229, 211, 0.16); }
+    .dev-btn.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .dev-btn.hi { background: var(--highlight); color: var(--highlight-text); border-color: var(--highlight); }
+
+    /* =========================================================================
+       4. APP STAGE & SIMULASI MOBILE FRAME (~390px)
+       ========================================================================= */
+    .stage {
+      min-height: calc(100vh - 38px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .app-shell {
+      width: 100%;
+      min-height: calc(100vh - 38px);
+      background: var(--bg);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      transition: width 0.25s ease;
+    }
+    html[data-viewport="mobile"] .stage { padding: 18px 10px 28px; background: var(--surface-deep); }
+    .app-shell.is-mobile-sim {
+      width: 390px;
+      max-width: 100%;
+      height: 780px;
+      min-height: 780px;
+      border: 9px solid var(--surface);
+      outline: 2px solid var(--border-strong);
+      border-radius: 34px;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      position: relative;
+    }
+    .phone-status {
+      display: none;
+      height: 24px;
+      padding: 0 18px;
+      background: var(--header-bg);
+      color: var(--header-text);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .app-shell.is-mobile-sim .phone-status { display: flex; }
+
+    .top-progress {
+      height: 3px;
+      width: 0%;
+      background: var(--accent);
+      position: absolute;
+      top: 0; left: 0;
+      z-index: 160;
+      transition: width 0.35s ease, opacity 0.25s ease;
+      opacity: 0;
+    }
+    .top-progress.run { opacity: 1; }
+
+    .splash-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      transition: opacity 0.3s ease;
+      cursor: pointer;
+    }
+    .splash-overlay.hide { opacity: 0; pointer-events: none; }
+    .splash-bar { width: 196px; height: 5px; border-radius: 99px; background: var(--surface); overflow: hidden; border: 1px solid var(--border); }
+    .splash-fill { height: 100%; width: 0%; background: var(--accent); animation: splashLoad 0.62s ease forwards; }
+    @keyframes splashLoad { to { width: 100%; } }
+
+    .app-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* =========================================================================
+       5. NAVIGASI: DESKTOP TOP NAVBAR vs MOBILE HAMBURGER DRAWER (NO SIDEBAR)
+       ========================================================================= */
+    .desktop-nav {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      height: 64px;
+      background: var(--header-bg);
+      color: var(--header-text);
+      border-bottom: 1px solid var(--border-strong);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .brand { display: flex; align-items: center; gap: 9px; flex-shrink: 0; color: var(--header-text); text-decoration: none; }
+    .brand-icon {
+      width: 34px; height: 34px;
+      border-radius: var(--r-xs);
+      background: var(--accent);
+      color: var(--accent-text);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-name { font-size: 1rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 0.64rem; font-family: var(--font-mono); opacity: 0.84; }
+
+    .nav-links { display: flex; align-items: center; gap: 2px; flex: 1; justify-content: center; min-width: 0; }
+    .nav-link {
+      position: relative;
+      height: 64px;
+      padding: 0 11px;
+      border: none;
+      background: transparent;
+      color: var(--header-text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      opacity: 0.86;
+      transition: opacity var(--t);
+    }
+    .nav-link:hover, .nav-link.active { opacity: 1; }
+    .nav-link.active::after {
+      content: "";
+      position: absolute;
+      left: 8px; right: 8px; bottom: 0;
+      height: 3px;
+      border-radius: 3px 3px 0 0;
+      background: var(--highlight);
+    }
+    html[data-theme="oat"] .nav-link.active::after { background: var(--header-text); }
+
+    .nav-badge {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .dd-wrap { position: relative; display: inline-flex; align-items: center; }
+    .dd-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      min-width: 224px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-sm);
+      padding: 6px;
+      box-shadow: var(--shadow-md);
+      z-index: 150;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .dd-menu.left { left: 0; right: auto; }
+    .dd-menu.open { display: flex; }
+    .dd-item {
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border: none;
+      border-radius: var(--r-xs);
+      background: transparent;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .dd-item:hover { background: var(--surface-alt); }
+    .dd-item.active { background: var(--ok-bg); color: var(--ok-text); }
+
+    .nav-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .icon-btn {
+      position: relative;
+      height: 36px; min-width: 36px;
+      padding: 0 9px;
+      border-radius: var(--r-xs);
+      border: 1px solid rgba(220, 229, 211, 0.28);
+      background: rgba(24, 36, 21, 0.18);
+      color: var(--header-text);
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      font-size: 0.78rem; font-weight: 700;
+    }
+    .icon-btn:hover { background: rgba(220, 229, 211, 0.14); }
+    .icon-dot {
+      position: absolute;
+      top: -5px; right: -5px;
+      min-width: 18px; height: 18px;
+      padding: 0 4px;
+      border-radius: 99px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid var(--header-bg);
+    }
+
+    .mobile-header {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      height: 56px;
+      background: var(--header-bg);
+      color: var(--header-text);
+      border-bottom: 1px solid var(--border-strong);
+      padding: 0 12px;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+    .hamburger-btn {
+      width: 40px; height: 40px;
+      border-radius: var(--r-xs);
+      border: 1px solid rgba(220, 229, 211, 0.28);
+      background: rgba(24, 36, 21, 0.18);
+      color: var(--header-text);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    .nav-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 180;
+      background: var(--backdrop);
+      display: none;
+    }
+    .app-shell.is-mobile-sim .nav-drawer-backdrop { position: absolute; }
+    .nav-drawer-backdrop.open { display: block; }
+
+    .nav-drawer {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: 294px; max-width: 86%;
+      z-index: 190;
+      background: var(--surface);
+      color: var(--text);
+      border-right: 1px solid var(--border-strong);
+      transform: translateX(-104%);
+      transition: transform 0.24s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-md);
+    }
+    .app-shell.is-mobile-sim .nav-drawer { position: absolute; }
+    .nav-drawer.open { transform: translateX(0); }
+    .nd-head {
+      padding: 14px;
+      background: var(--header-bg);
+      color: var(--header-text);
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border-strong);
+    }
+    .nd-profile {
+      margin: 12px;
+      padding: 11px 12px;
+      border-radius: var(--r-sm);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+    .nd-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .nd-item {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--r-xs);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+    }
+    .nd-item:hover { background: var(--surface-alt); }
+    .nd-item.active { background: var(--highlight); color: var(--highlight-text); }
+    .nd-foot {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    @media (max-width: 767px) {
+      .desktop-nav { display: none !important; }
+      .mobile-header { display: flex !important; }
+    }
+    .app-shell.is-mobile-sim .desktop-nav { display: none !important; }
+    .app-shell.is-mobile-sim .mobile-header { display: flex !important; }
+
+    /* =========================================================================
+       6. KOMPONEN KONTEN, GRID, CARD, KPI, FORM, TABLE -> CARD LIST MOBILE
+       ========================================================================= */
+    .main-container {
+      width: 100%;
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 18px 18px 28px;
+      flex: 1;
+    }
+    .app-shell.is-mobile-sim .main-container { padding: 12px 12px 24px; }
+
+    .anno {
+      display: inline-flex; align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.62rem; font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px dashed var(--anno-border);
+      background: var(--anno-bg);
+      color: var(--anno-text);
+      margin-left: 6px;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    html[data-annotations="off"] .anno { display: none !important; }
+
+    .page-head {
+      display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .page-title { font-size: 1.28rem; font-weight: 800; letter-spacing: -0.02em; }
+    .page-desc { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-title {
+      font-size: 0.94rem; font-weight: 800;
+      margin-bottom: 10px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+    @media (max-width: 980px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 720px) { .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+    .app-shell.is-mobile-sim .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .app-shell.is-mobile-sim .grid-3,
+    .app-shell.is-mobile-sim .grid-2 { grid-template-columns: 1fr; }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--highlight);
+      border-radius: var(--r-md);
+      padding: 12px 13px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi.cta { border-left-color: var(--accent); }
+    .kpi-label { font-size: 0.67rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .kpi-val { font-family: var(--font-mono); font-size: 1.14rem; font-weight: 800; margin: 3px 0 2px; word-break: break-word; }
+    .kpi-sub { font-size: 0.7rem; color: var(--muted); }
+    .app-shell.is-mobile-sim .kpi-val { font-size: 0.94rem; }
+
+    /* Buttons — Kontras WCAG AA */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--r-xs);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.82rem; font-weight: 700;
+      transition: all var(--t);
+      text-decoration: none;
+    }
+    .btn:hover:not(:disabled) { filter: brightness(0.95); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-cta {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent-border);
+      font-size: 0.86rem; font-weight: 700;
+    }
+    .btn-cta:hover:not(:disabled) { background: var(--accent-hover); filter: none; }
+    .btn-hi {
+      background: var(--highlight);
+      color: var(--highlight-text);
+      border-color: var(--highlight);
+    }
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: var(--danger-text);
+    }
+    .btn-sm { padding: 5px 10px; font-size: 0.75rem; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-family: var(--font-mono);
+      font-size: 0.66rem; font-weight: 800;
+      white-space: nowrap;
+    }
+    .b-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .b-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .b-danger { background: var(--danger-bg); color: var(--danger-text); }
+    .b-info { background: var(--info-bg); color: var(--info-text); border: 1px solid var(--border-strong); }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .tab {
+      padding: 7px 12px;
+      border-radius: var(--r-xs);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.78rem; font-weight: 700;
+    }
+    .tab.active { background: var(--highlight); color: var(--highlight-text); border-color: var(--highlight); }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 9px; }
+    .field label { font-size: 0.74rem; font-weight: 700; }
+    .input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: var(--r-xs);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.84rem;
+    }
+    .input:focus { outline: 2px solid var(--highlight); outline-offset: 1px; }
+
+    /* Responsive Table vs Mobile Card List */
+    .desktop-table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface-deep); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { background: var(--surface-alt); font-size: 0.67rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+
+    .mobile-cards { display: none; flex-direction: column; gap: 8px; }
+    .m-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .m-card-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    @media (max-width: 767px) {
+      .desktop-table-wrap { display: none; }
+      .mobile-cards { display: flex; }
+    }
+    .app-shell.is-mobile-sim .desktop-table-wrap { display: none; }
+    .app-shell.is-mobile-sim .mobile-cards { display: flex; }
+
+    /* Hero, Product Cards & POS Grid */
+    .hero {
+      background: var(--header-bg);
+      color: var(--header-text);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-lg);
+      padding: 20px;
+      margin-bottom: 14px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .hero-stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .hero-pill {
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-family: var(--font-mono);
+      font-size: 0.69rem; font-weight: 700;
+      background: rgba(24, 36, 21, 0.28);
+      border: 1px solid rgba(220, 229, 211, 0.25);
+    }
+
+    .prod-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      box-shadow: var(--shadow-sm);
+    }
+    .prod-art {
+      height: 110px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative;
+      padding: 8px;
+    }
+    .prod-art-badge {
+      position: absolute;
+      top: 8px; left: 8px;
+      display: flex; flex-wrap: wrap; gap: 4px;
+    }
+    .prod-art-weight {
+      position: absolute;
+      bottom: 6px; right: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .prod-body { padding: 11px 12px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+    .prod-price { font-family: var(--font-mono); font-size: 1.02rem; font-weight: 800; color: var(--accent-ink); }
+    .prod-comp { font-size: 0.72rem; color: var(--muted); line-height: 1.38; }
+
+    /* Quick POS Layout (Admin Input Pemasukan) */
+    .pos-layout { display: grid; grid-template-columns: 1fr 340px; gap: 14px; align-items: start; }
+    @media (max-width: 960px) { .pos-layout { grid-template-columns: 1fr; } }
+    .app-shell.is-mobile-sim .pos-layout { grid-template-columns: 1fr; }
+
+    .pos-item-btn {
+      width: 100%;
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex; flex-direction: column; gap: 2px;
+      transition: all var(--t);
+    }
+    .pos-item-btn:hover { border-color: var(--accent); background: var(--bg); }
+    .pos-item-btn.in-cart { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+
+    /* Progress Bar Horizontal (Chart Kategori) */
+    .hbar-row { margin-bottom: 9px; }
+    .hbar-label { display: flex; justify-content: space-between; font-size: 0.76rem; margin-bottom: 3px; gap: 8px; }
+    .hbar-track { height: 10px; border-radius: 99px; background: var(--bg); border: 1px solid var(--border); overflow: hidden; }
+    .hbar-fill { height: 100%; border-radius: 99px; transition: width 0.35s ease; }
+
+    /* Notice Banner */
+    .notice {
+      padding: 10px 12px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      font-size: 0.78rem; font-weight: 700;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+    .notice.ok { background: var(--ok-bg); color: var(--ok-text); }
+
+    /* Milestone Timeline (Tentang Doyami) */
+    .timeline { display: flex; flex-direction: column; gap: 10px; }
+    .tl-item {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 10px;
+      padding: 9px 11px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--r-xs);
+      font-size: 0.8rem;
+    }
+    @media (max-width: 520px) { .tl-item { grid-template-columns: 1fr; gap: 3px; } }
+    .app-shell.is-mobile-sim .tl-item { grid-template-columns: 1fr; gap: 3px; }
+
+    /* Skeleton Shimmer */
+    .skel {
+      border-radius: var(--r-xs);
+      background: linear-gradient(90deg, var(--shimmer-a) 25%, var(--shimmer-b) 50%, var(--shimmer-a) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite;
+    }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    .state-box {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--r-md);
+      padding: 28px 16px;
+      text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+
+    .spin { width: 14px; height: 14px; animation: rot 0.7s linear infinite; }
+    @keyframes rot { to { transform: rotate(360deg); } }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 300;
+      background: var(--backdrop);
+      display: none; align-items: center; justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 660px; max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--r-md);
+      padding: 16px;
+      box-shadow: var(--shadow-md);
+    }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding-bottom: 10px; margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .swatch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 8px; }
+    .swatch { border: 1px solid var(--border-strong); border-radius: var(--r-xs); overflow: hidden; background: var(--bg); }
+
+    .toast-wrap {
+      position: fixed; right: 16px; bottom: 16px; z-index: 400;
+      display: flex; flex-direction: column; gap: 8px; max-width: 350px;
+    }
+    .toast {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--highlight);
+      padding: 10px 13px;
+      border-radius: var(--r-xs);
+      font-size: 0.8rem; font-weight: 700;
+      box-shadow: var(--shadow-md);
+    }
+
+    .app-footer {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      color: var(--muted);
+    }
+
+    /* Print Mode — Kertas Krem Terang (#F4EFE4) & Tinta Espresso (#2A1E15) */
+    @media print {
+      .dev-bar, .desktop-nav, .mobile-header, .nav-drawer, .nav-drawer-backdrop,
+      .no-print, .toast-wrap, .modal-backdrop, .splash-overlay, .phone-status { display: none !important; }
+      html, body, .stage, .app-shell, .app-scroll {
+        background: #F4EFE4 !important;
+        color: #2A1E15 !important;
+        height: auto !important;
+        width: 100% !important;
+        border: none !important;
+        outline: none !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+      }
+      .card, .kpi, .m-card { background: #E4D8C1 !important; color: #2A1E15 !important; border: 1px solid #8F967E !important; box-shadow: none !important; break-inside: avoid; }
+      th { background: #CFD5BF !important; color: #2A1E15 !important; }
+      .desktop-table-wrap { display: block !important; }
+      .mobile-cards { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SPLASH LOADING SCREEN AWAL -->
+  <div id="splash" class="splash-overlay" onclick="dismissSplash()" role="status" aria-live="polite">
+    <div class="brand-icon" style="width:52px;height:52px;border-radius:14px;">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M5 13h14c0 4-3 7-7 7s-7-3-7-7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M12 11c0-3.5 2.5-6.5 6-7-0.5 3.5-3 6.5-6 7Z" fill="currentColor"/>
+        <path d="M12 11c0-2.8-2-5.2-4.8-5.6 0.4 2.8 2.4 5.2 4.8 5.6Z" fill="currentColor" opacity="0.72"/>
+      </svg>
+    </div>
+    <div style="font-size:1.28rem;font-weight:800;letter-spacing:-0.02em;">ProfiTrack</div>
+    <div class="mono" style="font-size:0.78rem;color:var(--muted);">Memuat data UMKM Doyami Palembang...</div>
+    <div class="splash-bar"><div class="splash-fill"></div></div>
+    <div style="font-size:0.68rem;color:var(--muted);">Klik untuk lewati</div>
+  </div>
+
+  <!-- A. WIREFRAME DEV BAR -->
+  <div class="dev-bar no-print">
+    <div class="dev-group">
+      <span class="dev-tag">PROFITRACK v4 &bull; KELOMPOK 1</span>
+      <button class="dev-btn active" data-role="owner" onclick="switchRole('owner')">Owner (Novi)</button>
+      <button class="dev-btn" data-role="admin" onclick="switchRole('admin')">Admin (Kasir)</button>
+      <button class="dev-btn" data-role="guest" onclick="switchRole('guest')">Etalase Doyami</button>
+      <button class="dev-btn" data-role="auth" onclick="switchRole('auth')">Login</button>
+    </div>
+    <div class="dev-group">
+      <button id="btnViewport" class="dev-btn" onclick="toggleViewport()">Desktop</button>
+      <button id="btnTheme" class="dev-btn" onclick="toggleTheme()">Dark Moringa &amp; Gold</button>
+      <button id="btnAnno" class="dev-btn hi" onclick="toggleAnnotations()">DFD/ERD: ON</button>
+      <select id="stateSim" class="dev-select" aria-label="Simulasi UI State" onchange="setSimState(this.value)">
+        <option value="normal">State: Normal</option>
+        <option value="skeleton">State: Skeleton</option>
+        <option value="empty">State: Empty State</option>
+        <option value="403">State: 403 Forbidden</option>
+        <option value="404">State: 404 Not Found</option>
+        <option value="500">State: 500 DB Error</option>
+        <option value="expired">State: Session Expired</option>
+        <option value="splash">Putar Splash</option>
+      </select>
+      <button class="dev-btn" onclick="openSpecModal()">Spec &amp; Riset</button>
+    </div>
+  </div>
+
+  <!-- STAGE & APP SHELL -->
+  <div class="stage">
+    <div id="appShell" class="app-shell">
+      <div id="topProgress" class="top-progress"></div>
+
+      <!-- Status Bar Simulasi Mobile -->
+      <div class="phone-status">
+        <span>22:06</span>
+        <span>4G &bull; 94%</span>
+      </div>
+
+      <!-- B1. DESKTOP TOP HORIZONTAL NAVBAR (NO SIDEBAR) -->
+      <header id="desktopNav" class="desktop-nav no-print"></header>
+
+      <!-- B2. MOBILE TOP HEADER (HAMBURGER) -->
+      <header id="mobileHeader" class="mobile-header no-print"></header>
+
+      <!-- B3. SLIDE-OVER HAMBURGER DRAWER -->
+      <div id="navDrawerBackdrop" class="nav-drawer-backdrop no-print" onclick="closeDrawer()"></div>
+      <aside id="navDrawer" class="nav-drawer no-print" aria-label="Menu navigasi mobile"></aside>
+
+      <!-- MAIN SCROLLABLE AREA -->
+      <div class="app-scroll">
+        <main id="appRoot" class="main-container"></main>
+        <footer class="app-footer">
+          ProfiTrack v4 (Cash Basis) &bull; UMKM Doyami &ldquo;Makan Mie, No Worry&rdquo; &bull; Kelompok 1 &bull; 3 MIB Polsri 2026
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modalBackdrop" class="modal-backdrop no-print" onclick="if(event.target===this) closeModal()">
+    <div id="modalBox" class="modal-box"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastWrap" class="toast-wrap no-print"></div>
+
+  <script>
+    /* =========================================================================
+       1. DATA PROFIL & RISET NYATA UMKM DOYAMI PALEMBANG
+          Sumber: Laporan Kelompok 1 (3 MIB Polsri), Wawancara 7 Des 2026,
+          Foto Kemasan/Flyer/Bazar, KKI Bank Indonesia 2026, SMEXPO Pertamina,
+          & RRI Palembang (19 Agt 2025).
+       ========================================================================= */
+    const DOYAMI_PROFILE = {
+      nama: "UMKM Doyami (Doyan Kitchen)",
+      tagline: "Makan Mie, No Worry",
+      owner: "Novi Risdayanti",
+      berdiri: "Desember 2023",
+      alamat: "Jl. Demak Gg. Adumanis II No. 1045, RT 030/RW 004, Kel. Tuan Kentang, Kec. Jakabaring, Kota Palembang, Sumatera Selatan",
+      wa: "081376834444",
+      waDisplay: "0813-7683-4444",
+      ig: "@doyami.mie",
+      email: "doyankitchenpalembang@gmail.com",
+      jamBuka: "Senin – Sabtu, 08.00 – 17.00 WIB",
+      wawancara: "Senin, 7 Desember 2026 (11.56 – 14.01 WIB) di The Sultan Convention Center, Palembang (Bazar Hari Ibu)",
+      misiSosial: "Berawal dari tingginya angka stunting di Kota Palembang, Doyami berinovasi membuat mie sehat berbahan daun kelor & tepung mocaf tanpa pengawet, rutin menyalurkan Mie Kelor ke Puskesmas & Posyandu tiap minggu, serta memberdayakan ibu rumah tangga di Kec. Jakabaring dari penanaman hingga produksi.",
+      milestones: [
+        { tgl: "Des 2023", title: "Berdirinya UMKM Doyami", desc: "Lahir di Jakabaring Palembang sebagai solusi pangan sehat untuk pencegahan stunting." },
+        { tgl: "16 Agt 2025", title: "Narasumber RRI Palembang", desc: "Program Mozaik Indonesia segmen UMKM: Inovasi Daun Kelor menjadi Mie Instan Sehat." },
+        { tgl: "Sept 2026", title: "Program 100.000 Sultan Muda Sumsel", desc: "Bergabung dalam ekosistem wirausaha muda Pemprov Sumsel & OJK." },
+        { tgl: "2026", title: "KKI Bank Indonesia & SMEXPO Pertamina", desc: "Terdaftar resmi di katalog Karya Kreatif Indonesia & SMEXPO Pertamina, serta binaan TP PKK Kec. Jakabaring." },
+        { tgl: "12 Nov 2026", title: "Semarak UMKM Sriwijaya 2026", desc: "Business Matching Penjualan bersama mitra usaha & kurasi Dinas Perdagangan Prov. Sumsel." },
+        { tgl: "2026", title: "XLSMART DAY & Festival Rempah", desc: "Peserta Kompetisi Modal Pintar 2026 & peluncuran lini Pempek Krispy + Wedang Jahe edisi Festival Rempah." },
+        { tgl: "7 Des 2026", title: "Bazar Hari Ibu & Wawancara ProfiTrack", desc: "Pengumpulan data lapangan bersama Kelompok 1 (3 MIB Polsri) di The Sultan Convention Center." }
+      ]
+    };
+
+    const PRODUCT_CATEGORIES = [
+      "Mie Kelor",
+      "Pempek Krispy & Ikan",
+      "Wedang Herbal",
+      "Keripik & Peyek",
+      "Dessert Kelor"
+    ];
+
+    const INCOME_CHANNELS = ["Penjualan Langsung", "Pesanan", "Reseller", "Online"];
+    const EXPENSE_CATEGORIES = ["Bahan Baku", "Kemasan", "Gas", "Listrik", "Gaji", "Operasional Lainnya"];
+    const PAYMENT_METHODS = ["Tunai", "QRIS", "Transfer"];
+
+    function createSeedDB() {
+      return {
+        PENGGUNA: [
+          { id: 1, nama: "Novi Risdayanti", username: "owner", password: "owner123", peran: "owner", telp: "0813-7683-4444", status_aktif: true },
+          { id: 2, nama: "Aslam Ibadirrahman", username: "admin", password: "admin123", peran: "admin", telp: "0857-8899-0011", status_aktif: true },
+          { id: 3, nama: "Rina Wulandari (Bazar)", username: "admin_bazar", password: "bazar123", peran: "admin", telp: "0821-4455-6677", status_aktif: true }
+        ],
+        /* 21 VARIAN MENU ASLI HASIL RISET FOTO, FLYER, KKI BI 2026 & SMEXPO PERTAMINA */
+        PRODUK: [
+          // 1. Mie Kelor (3 varian)
+          {
+            id: 1, nama: "Mie Kelor Rasa Bawang", kategori: "Mie Kelor", harga: 18000, kemasan: "Pouch 100g",
+            label: ["137 Kalori", "Tanpa Pengawet"],
+            komposisi: "Tepung mocaf, tepung maizena, daun kelor, air, telur, garam, bumbu bawang pilihan.",
+            sumber: "KKI 2026 & Foto Kemasan (Rp18.000 online / Rp20.000 offline)", status_aktif: true
+          },
+          {
+            id: 2, nama: "Mie Kelor Rasa Ramen", kategori: "Mie Kelor", harga: 18000, kemasan: "Pouch 100g",
+            label: ["137 Kalori", "Tanpa Pengawet"],
+            komposisi: "Tepung mocaf, tepung maizena, ekstrak daun kelor, telur, kaldu rempah ramen.",
+            sumber: "KKI Bank Indonesia 2026", status_aktif: true
+          },
+          {
+            id: 3, nama: "Mie Kelor Rasa Soto", kategori: "Mie Kelor", harga: 18000, kemasan: "Pouch 100g",
+            label: ["137 Kalori", "Tanpa Pengawet"],
+            komposisi: "Tepung mocaf, tepung maizena, ekstrak daun kelor, telur, bumbu soto rempah.",
+            sumber: "KKI Bank Indonesia 2026", status_aktif: true
+          },
+          // 2. Pempek Krispy & Ikan (6 varian sesuai Banner Resmi + Flyer + SMEXPO)
+          {
+            id: 4, nama: "Pempek Krispy Kelor", kategori: "Pempek Krispy & Ikan", harga: 20000, kemasan: "Pouch 65g",
+            label: ["SNI", "Halal Indonesia"],
+            komposisi: "Ikan tenggiri, tepung tapioka, daun kelor, bawang putih, garam, gula, bumbu pilihan.",
+            sumber: "Foto Kemasan SNI (65g) & SMEXPO (Rp25.000)", status_aktif: true
+          },
+          {
+            id: 5, nama: "Pempek Krispy Original", kategori: "Pempek Krispy & Ikan", harga: 20000, kemasan: "Pouch 65g",
+            label: ["Ikan Tenggiri", "Halal"],
+            komposisi: "Ikan tenggiri, tepung tapioka, bawang putih, garam, gula, bumbu pilihan.",
+            sumber: "Banner Booth Jakabaring & SMEXPO", status_aktif: true
+          },
+          {
+            id: 6, nama: "Pempek Krispy Jahe", kategori: "Pempek Krispy & Ikan", harga: 20000, kemasan: "Pouch / Toples 65g",
+            label: ["Festival Rempah", "Halal Indonesia"],
+            komposisi: "Ikan tenggiri, tepung tapioka, jahe, bawang putih, garam, gula, dan bumbu pilihan.",
+            sumber: "Flyer Resmi Festival Rempah & Booth Jakabaring", status_aktif: true
+          },
+          {
+            id: 7, nama: "Pempek Krispy Kunyit", kategori: "Pempek Krispy & Ikan", harga: 20000, kemasan: "Pouch / Toples 65g",
+            label: ["Festival Rempah", "Ikan Tenggiri"],
+            komposisi: "Ikan tenggiri, tepung tapioka, kunyit rempah, bawang putih, garam, gula, bumbu pilihan.",
+            sumber: "Foto Kemasan Pouch & Toples Booth Jakabaring", status_aktif: true
+          },
+          {
+            id: 8, nama: "Pempek Krispy Pandan", kategori: "Pempek Krispy & Ikan", harga: 20000, kemasan: "Pouch / Toples 65g",
+            label: ["Festival Rempah", "Halal Indonesia"],
+            komposisi: "Ikan tenggiri, tepung tapioka, daun pandan, bawang putih, garam, gula, dan bumbu pilihan.",
+            sumber: "Flyer Resmi Festival Rempah & Booth Jakabaring", status_aktif: true
+          },
+          {
+            id: 9, nama: "Aneka Pempek Campur (Gabus & Tenggiri)", kategori: "Pempek Krispy & Ikan", harga: 25000, kemasan: "Pack Vakum",
+            label: ["Ikan Gabus & Tenggiri"],
+            komposisi: "Olahan ikan gabus & ikan tenggiri asli Palembang lengkap dengan cuko pilihan.",
+            sumber: "Banner Booth Jakabaring (harga estimasi bazar)", status_aktif: true
+          },
+          // 3. Wedang Herbal (2 varian)
+          {
+            id: 10, nama: "Wedang Kelor (Botanical Drink)", kategori: "Wedang Herbal", harga: 35000, kemasan: "Pouch 250g",
+            label: ["SNI", "Rempah Nusantara"],
+            komposisi: "Daun kelor, secang, kayu manis, ketumbar, kapulaga, serai, cengkeh, daun pandan, pala, habbatussauda, kelabet.",
+            sumber: "KKI 2026 (Rp35.000) & SMEXPO (Rp40.000)", status_aktif: true
+          },
+          {
+            id: 11, nama: "Wedang Jahe", kategori: "Wedang Herbal", harga: 35000, kemasan: "Pouch 250g",
+            label: ["Festival Rempah", "SNI"],
+            komposisi: "Jahe, serai, kayu manis, cengkeh, kapulaga, dan gula batu.",
+            sumber: "Flyer Resmi Festival Rempah (Rp35.000)", status_aktif: true
+          },
+          // 4. Keripik & Peyek (9 varian — KKI Bank Indonesia 2026)
+          {
+            id: 12, nama: "Keripik Bayam Brazil Original", kategori: "Keripik & Peyek", harga: 18000, kemasan: "Pouch 65g",
+            label: ["Camilan Sehat"],
+            komposisi: "Daun bayam Brazil segar, tepung renyah, bumbu bawang & garam.",
+            sumber: "KKI Bank Indonesia 2026", status_aktif: true
+          },
+          {
+            id: 13, nama: "Keripik Bayam Brazil Pedas", kategori: "Keripik & Peyek", harga: 18000, kemasan: "Pouch 65g",
+            label: ["Camilan Sehat", "Pedas"],
+            komposisi: "Daun bayam Brazil segar, tepung renyah, bubuk cabai & bumbu gurih.",
+            sumber: "KKI 2026 & Barcode 0788364904690", status_aktif: true
+          },
+          {
+            id: 14, nama: "Keripik Bayam Brazil Barbeque", kategori: "Keripik & Peyek", harga: 18000, kemasan: "Pouch 65g",
+            label: ["Camilan Sehat"],
+            komposisi: "Daun bayam Brazil segar, tepung renyah, taburan bumbu barbeque.",
+            sumber: "KKI Bank Indonesia 2026", status_aktif: true
+          },
+          {
+            id: 15, nama: "Peyek Kacang", kategori: "Keripik & Peyek", harga: 20000, kemasan: "Pack / Toples",
+            label: ["Camilan Gurih"],
+            komposisi: "Tepung beras, kacang tanah pilihan, santan, daun jeruk, bawang putih & ketumbar.",
+            sumber: "KKI Bank Indonesia 2026", status_aktif: true
+          },
+          {
+            id: 16, nama: "Peyek Teri", kategori: "Keripik & Peyek", harga: 20000, kemasan: "Pack / Toples",
+            label: ["Camilan Gurih"],
+            komposisi: "Tepung beras, ikan teri renyah, santan, daun jeruk, bumbu rempah.",
+            sumber: "KKI Bank Indonesia 2026", status_aktif: true
+          },
+          {
+            id: 17, nama: "Keripik Pisang Original", kategori: "Keripik & Peyek", harga: 20000, kemasan: "Pouch",
+            label: ["Camilan Renyah"],
+            komposisi: "Irisan pisang pilihan, minyak nabati, sedikit garam.",
+            sumber: "KKI Bank Indonesia 2026", status_aktif: true
+          },
+          {
+            id: 18, nama: "Keripik Pisang Cokelat", kategori: "Keripik & Peyek", harga: 20000, kemasan: "Pouch",
+            label: ["Camilan Manis"],
+            komposisi: "Irisan pisang pilihan, baluran cokelat premium.",
+            sumber: "KKI Bank Indonesia 2026", status_aktif: true
+          },
+          {
+            id: 19, nama: "Keripik Ubi Ungu", kategori: "Keripik & Peyek", harga: 20000, kemasan: "Pouch",
+            label: ["Camilan Sehat"],
+            komposisi: "Ubi ungu segar diiris tipis dan digoreng renyah tanpa pengawet.",
+            sumber: "KKI Bank Indonesia 2026", status_aktif: true
+          },
+          {
+            id: 20, nama: "Keripik Ubi Pedas", kategori: "Keripik & Peyek", harga: 25000, kemasan: "Pouch",
+            label: ["Pedas"],
+            komposisi: "Ubi pilihan, balado cabai merah, bawang putih, garam, gula.",
+            sumber: "KKI Bank Indonesia 2026", status_aktif: true
+          },
+          // 5. Dessert Kelor (1 varian)
+          {
+            id: 21, nama: "Ximilu Kelor", kategori: "Dessert Kelor", harga: 15000, kemasan: "Cup 300ml",
+            label: ["Segar & Sehat"],
+            komposisi: "Aneka buah segar, jelly daun kelor, kuah krim susu rendah gula.",
+            sumber: "KKI Bank Indonesia 2026 & SMEXPO", status_aktif: true
+          }
+        ],
+        /* TRANSAKSI PEMASUKAN (Uang Masuk — Cash Basis) */
+        PEMASUKAN: [
+          {
+            id: 1, kode: "IN-20261015-01", tanggal: "2026-10-15", kanal: "Penjualan Langsung", metode: "Tunai",
+            id_pengguna: 2, status_validasi: "Terverifikasi", keterangan: "Penjualan rutin mingguan Jakabaring",
+            items: [{ id_produk: 1, qty: 24, harga: 18000 }, { id_produk: 4, qty: 15, harga: 20000 }, { id_produk: 10, qty: 8, harga: 35000 }],
+            nominal: 1012000
+          },
+          {
+            id: 2, kode: "IN-20261028-02", tanggal: "2026-10-28", kanal: "Reseller", metode: "Transfer",
+            id_pengguna: 2, status_validasi: "Terverifikasi", keterangan: "Paket reseller ibu-ibu TP PKK Jakabaring",
+            items: [{ id_produk: 2, qty: 20, harga: 18000 }, { id_produk: 3, qty: 20, harga: 18000 }, { id_produk: 6, qty: 18, harga: 20000 }],
+            nominal: 1080000
+          },
+          {
+            id: 3, kode: "IN-20261112-03", tanggal: "2026-11-12", kanal: "Pesanan", metode: "Transfer",
+            id_pengguna: 2, status_validasi: "Terverifikasi", keterangan: "Semarak UMKM Sriwijaya 2026 (Business Matching)",
+            items: [{ id_produk: 1, qty: 30, harga: 18000 }, { id_produk: 10, qty: 16, harga: 35000 }, { id_produk: 7, qty: 20, harga: 20000 }],
+            nominal: 1500000
+          },
+          {
+            id: 4, kode: "IN-20261124-04", tanggal: "2026-11-24", kanal: "Online", metode: "QRIS",
+            id_pengguna: 2, status_validasi: "Terverifikasi", keterangan: "Order KKI Bank Indonesia & TikTok Shop",
+            items: [{ id_produk: 12, qty: 18, harga: 18000 }, { id_produk: 13, qty: 16, harga: 18000 }, { id_produk: 21, qty: 15, harga: 15000 }],
+            nominal: 837000
+          },
+          {
+            id: 5, kode: "IN-20261207-05", tanggal: "2026-12-07", kanal: "Penjualan Langsung", metode: "QRIS",
+            id_pengguna: 3, status_validasi: "Terverifikasi", keterangan: "Bazar Hari Ibu — The Sultan Convention Center",
+            items: [{ id_produk: 1, qty: 28, harga: 18000 }, { id_produk: 2, qty: 18, harga: 18000 }, { id_produk: 4, qty: 22, harga: 20000 }, { id_produk: 11, qty: 14, harga: 35000 }],
+            nominal: 1758000
+          },
+          {
+            id: 6, kode: "IN-20261212-06", tanggal: "2026-12-12", kanal: "Reseller", metode: "Transfer",
+            id_pengguna: 2, status_validasi: "Terverifikasi", keterangan: "Restok mitra oleh-oleh & warung sehat",
+            items: [{ id_produk: 6, qty: 20, harga: 20000 }, { id_produk: 8, qty: 15, harga: 20000 }, { id_produk: 15, qty: 12, harga: 20000 }],
+            nominal: 940000
+          },
+          {
+            id: 7, kode: "IN-20261217-07", tanggal: "2026-12-17", kanal: "Online", metode: "QRIS",
+            id_pengguna: 2, status_validasi: "Terverifikasi", keterangan: "Pesanan SMEXPO Pertamina & WA @doyami.mie",
+            items: [{ id_produk: 10, qty: 10, harga: 35000 }, { id_produk: 18, qty: 12, harga: 20000 }, { id_produk: 20, qty: 8, harga: 25000 }],
+            nominal: 790000
+          },
+          {
+            id: 8, kode: "IN-20261221-08", tanggal: "2026-12-21", kanal: "Pesanan", metode: "Tunai",
+            id_pengguna: 2, status_validasi: "Menunggu Cek", keterangan: "Pesanan paket bingkisan rapat kantor Palembang",
+            items: [{ id_produk: 3, qty: 10, harga: 18000 }, { id_produk: 9, qty: 6, harga: 25000 }, { id_produk: 11, qty: 5, harga: 35000 }],
+            nominal: 505000
+          }
+        ],
+        /* TRANSAKSI PENGELUARAN (Uang Keluar — 6 Kategori Resmi Laporan) */
+        PENGELUARAN: [
+          { id: 1, kode: "OUT-20261014-01", tanggal: "2026-10-14", kategori: "Bahan Baku", nominal: 680000, ket: "Tepung mocaf, daun kelor segar, telur & ikan tenggiri", bukti: "nota_pasar_1410.jpg", id_pengguna: 2, status_validasi: "Terverifikasi" },
+          { id: 2, kode: "OUT-20261025-02", tanggal: "2026-10-25", kategori: "Kemasan", nominal: 290000, ket: "Standing pouch kraft & stiker label 137 Kalori", bukti: "nota_kemasan_2510.jpg", id_pengguna: 2, status_validasi: "Terverifikasi" },
+          { id: 3, kode: "OUT-20261110-03", tanggal: "2026-11-10", kategori: "Bahan Baku", nominal: 820000, ket: "Belanja rempah wedang (secang, jahe, kapulaga) & ikan", bukti: "nota_rempah_1011.jpg", id_pengguna: 2, status_validasi: "Terverifikasi" },
+          { id: 4, kode: "OUT-20261111-04", tanggal: "2026-11-11", kategori: "Operasional Lainnya", nominal: 250000, ket: "Biaya meja display & transport Semarak UMKM Sriwijaya", bukti: "kwitansi_booth_1111.jpg", id_pengguna: 2, status_validasi: "Terverifikasi" },
+          { id: 5, kode: "OUT-20261204-05", tanggal: "2026-12-04", kategori: "Bahan Baku", nominal: 960000, ket: "Ikan tenggiri, gabus, tapioka, mocaf & bayam Brazil", bukti: "nota_pasar_0412.jpg", id_pengguna: 2, status_validasi: "Terverifikasi" },
+          { id: 6, kode: "OUT-20261205-06", tanggal: "2026-12-05", kategori: "Kemasan", nominal: 340000, ket: "Standing pouch SNI, toples jar krispy & cetak flyer", bukti: "nota_print_0512.jpg", id_pengguna: 2, status_validasi: "Terverifikasi" },
+          { id: 7, kode: "OUT-20261206-07", tanggal: "2026-12-06", kategori: "Gas", nominal: 88000, ket: "Isi ulang LPG 3 kg produksi batch bazar (4 tabung)", bukti: "nota_lpg_0612.jpg", id_pengguna: 3, status_validasi: "Terverifikasi" },
+          { id: 8, kode: "OUT-20261209-08", tanggal: "2026-12-09", kategori: "Listrik", nominal: 150000, ket: "Token listrik rumah produksi Tuan Kentang", bukti: "struk_pln_0912.jpg", id_pengguna: 2, status_validasi: "Terverifikasi" },
+          { id: 9, kode: "OUT-20261215-09", tanggal: "2026-12-15", kategori: "Gaji", nominal: 500000, ket: "Upah bantu produksi ibu rumah tangga Jakabaring", bukti: "tanda_terima_1512.jpg", id_pengguna: 1, status_validasi: "Terverifikasi" },
+          { id: 10, kode: "OUT-20261220-10", tanggal: "2026-12-20", kategori: "Operasional Lainnya", nominal: 115000, ket: "Ongkir kirim sampel & kebutuhan bazar akhir tahun", bukti: "nota_kurir_2012.jpg", id_pengguna: 2, status_validasi: "Menunggu Cek" }
+        ]
+      };
+    }
+
+    let DB = createSeedDB();
+
+    const state = {
+      role: "owner",          // owner | admin | guest | auth
+      page: "dashboard",
+      simState: "normal",
+      openDropdown: null,
+      drawerOpen: false,
+      currentUser: DB.PENGGUNA[0],
+      authMode: "login",
+      // Filters
+      dashPeriod: "Bulanan",  // Harian | Mingguan | Bulanan | Tahunan | Kustom
+      reportPeriod: "Bulanan",
+      reportFrom: "2026-12-01",
+      reportTo: "2026-12-31",
+      inFilterChannel: "ALL",
+      outFilterCat: "ALL",
+      catalogCat: "ALL",
+      catalogSearch: "",
+      prodSearch: "",
+      prodCat: "ALL",
+      riwayatType: "ALL",
+      // Quick POS state (Admin Input Pemasukan)
+      posCat: "ALL",
+      posSearch: "",
+      posCart: [],            // [{id_produk, qty}]
+      posMode: "pos"          // pos | manual
+    };
+
+    /* =========================================================================
+       2. HELPERS & PERHITUNGAN LABA CASH BASIS
+       ========================================================================= */
+    const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+    const nextId = (arr) => arr.length ? Math.max(...arr.map(x => Number(x.id) || 0)) + 1 : 1;
+    const getProd = (id) => DB.PRODUK.find(p => p.id === Number(id));
+    const getUser = (id) => DB.PENGGUNA.find(u => u.id === Number(id));
+
+    function filterByPeriod(arr, period, customFrom, customTo) {
+      const refDate = "2026-12-21";
+      if (period === "Harian") return arr.filter(x => x.tanggal === refDate);
+      if (period === "Mingguan") return arr.filter(x => x.tanggal >= "2026-12-15" && x.tanggal <= refDate);
+      if (period === "Bulanan") return arr.filter(x => x.tanggal.startsWith("2026-12"));
+      if (period === "Tahunan") return arr.filter(x => x.tanggal.startsWith("2026"));
+      if (period === "Kustom") return arr.filter(x => (!customFrom || x.tanggal >= customFrom) && (!customTo || x.tanggal <= customTo));
+      return arr;
+    }
+
+    function calcCashSummary(incomes, expenses) {
+      const totalMasuk = incomes.reduce((s, x) => s + Number(x.nominal || 0), 0);
+      const totalKeluar = expenses.reduce((s, x) => s + Number(x.nominal || 0), 0);
+      const laba = totalMasuk - totalKeluar;
+      const margin = totalMasuk > 0 ? Math.round((laba / totalMasuk) * 100) : 0;
+      const unverified = incomes.filter(x => x.status_validasi !== "Terverifikasi").length + expenses.filter(x => x.status_validasi !== "Terverifikasi").length;
+      return { totalMasuk, totalKeluar, laba, margin, unverified };
+    }
+
+    function getTopProducts(incomes) {
+      const map = {};
+      incomes.forEach(tr => {
+        (tr.items || []).forEach(it => {
+          const p = getProd(it.id_produk);
+          const key = p ? p.nama : ("Produk #" + it.id_produk);
+          if (!map[key]) map[key] = { nama: key, qty: 0, omzet: 0, kategori: p?.kategori || "-" };
+          map[key].qty += Number(it.qty || 0);
+          map[key].omzet += Number(it.qty || 0) * Number(it.harga || 0);
+        });
+      });
+      return Object.values(map).sort((a, b) => b.qty - a.qty);
+    }
+
+    function getChannelBreakdown(incomes) {
+      const map = {};
+      INCOME_CHANNELS.forEach(c => map[c] = 0);
+      incomes.forEach(tr => { map[tr.kanal] = (map[tr.kanal] || 0) + Number(tr.nominal || 0); });
+      return Object.entries(map).map(([kanal, total]) => ({ kanal, total }));
+    }
+
+    function getExpenseBreakdown(expenses) {
+      const map = {};
+      EXPENSE_CATEGORIES.forEach(c => map[c] = 0);
+      expenses.forEach(tr => { map[tr.kategori] = (map[tr.kategori] || 0) + Number(tr.nominal || 0); });
+      return Object.entries(map).map(([kategori, total]) => ({ kategori, total })).sort((a, b) => b.total - a.total);
+    }
+
+    function badge(st) {
+      if (st === "Terverifikasi" || st === "Aktif" || st === "Laba") return `<span class="badge b-ok">${esc(st)}</span>`;
+      if (st === "Menunggu Cek" || st === "Festival Rempah" || st === "Reseller") return `<span class="badge b-warn">${esc(st)}</span>`;
+      if (st === "Nonaktif" || st === "Rugi") return `<span class="badge b-danger">${esc(st)}</span>`;
+      return `<span class="badge b-info">${esc(st)}</span>`;
+    }
+
+    function showToast(msg) {
+      const w = document.getElementById("toastWrap");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      w.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function copyText(text, label) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(`${label} disalin ke clipboard.`);
+      } catch (e) {
+        showToast(`Gagal menyalin ${label}.`);
+      }
+      ta.remove();
+    }
+
+    function runProgress() {
+      const bar = document.getElementById("topProgress");
+      bar.style.width = "0%";
+      bar.classList.add("run");
+      requestAnimationFrame(() => { bar.style.width = "76%"; });
+      setTimeout(() => { bar.style.width = "100%"; }, 160);
+      setTimeout(() => { bar.classList.remove("run"); bar.style.width = "0%"; }, 420);
+    }
+
+    function withBtnLoading(btn, fn) {
+      if (!btn || btn.disabled) return;
+      const orig = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<svg class="spin" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" opacity="0.25"/><path d="M21 12a9 9 0 0 1-9 9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg> Memproses...`;
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.innerHTML = orig;
+        fn();
+      }, 420);
+    }
+
+    function dismissSplash() {
+      const s = document.getElementById("splash");
+      if (s) s.classList.add("hide");
+    }
+    function replaySplash() {
+      const s = document.getElementById("splash");
+      s.classList.remove("hide");
+      const f = s.querySelector(".splash-fill");
+      f.style.animation = "none";
+      f.offsetHeight;
+      f.style.animation = "splashLoad 0.62s ease forwards";
+      setTimeout(dismissSplash, 700);
+    }
+
+    function openModal(html) {
+      document.getElementById("modalBox").innerHTML = html;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+    function closeModal() { document.getElementById("modalBackdrop").classList.remove("open"); }
+
+    function confirmDeleteModal(label, onConfirmFn) {
+      window.__pendingDel = onConfirmFn;
+      openModal(`
+        <div class="modal-head"><strong>Konfirmasi Hapus Data</strong><button class="btn btn-sm" onclick="closeModal()">Batal</button></div>
+        <p style="font-size:0.84rem;color:var(--muted);margin-bottom:14px;">Apakah Anda yakin ingin menghapus <strong>${esc(label)}</strong>? Data ini akan langsung hilang dari perhitungan laba real-time.</p>
+        <div style="display:flex;justify-content:flex-end;gap:6px;">
+          <button class="btn btn-sm" onclick="closeModal()">Batal</button>
+          <button class="btn btn-danger btn-sm" onclick="const f=window.__pendingDel;closeModal();if(f)f();">Ya, Hapus</button>
+        </div>
+      `);
+    }
+
+    function categoryArtSVG(kategori) {
+      if (kategori === "Mie Kelor") {
+        return `<svg width="92" height="62" viewBox="0 0 92 62" fill="none" aria-hidden="true">
+          <path d="M18 33h56c0 13-11 22-28 22S18 46 18 33Z" fill="var(--highlight)" opacity="0.22" stroke="var(--highlight)" stroke-width="2"/>
+          <path d="M24 31c5-7 13-7 18 0s13 7 18 0 10-4 10 0" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M48 25c0-9 6-14 14-15-1 8-6 14-14 15Z" fill="var(--highlight)"/>
+          <circle cx="34" cy="23" r="4" fill="var(--text)" opacity="0.88"/>
+        </svg>`;
+      }
+      if (kategori === "Pempek Krispy & Ikan") {
+        return `<svg width="92" height="62" viewBox="0 0 92 62" fill="none" aria-hidden="true">
+          <rect x="24" y="13" width="44" height="38" rx="8" fill="var(--accent)" opacity="0.22" stroke="var(--accent)" stroke-width="2"/>
+          <path d="M32 38l8-11 7 6 7-8 7 13H32Z" fill="var(--accent)"/>
+          <path d="M46 19c3-4 8-5 12-4-2 4-6 6-12 4Z" fill="var(--highlight)"/>
+        </svg>`;
+      }
+      if (kategori === "Wedang Herbal") {
+        return `<svg width="92" height="62" viewBox="0 0 92 62" fill="none" aria-hidden="true">
+          <rect x="26" y="25" width="32" height="24" rx="5" fill="var(--accent)" opacity="0.25" stroke="var(--accent)" stroke-width="2"/>
+          <path d="M58 30h5a5 5 0 0 1 0 10h-5" stroke="var(--accent)" stroke-width="2"/>
+          <path d="M36 19c0-4 3-4 3-8M46 19c0-4 3-4 3-8" stroke="var(--highlight)" stroke-width="2" stroke-linecap="round"/>
+          <path d="M42 42c0-7 5-11 11-12-1 6-5 11-11 12Z" fill="var(--highlight)"/>
+        </svg>`;
+      }
+      if (kategori === "Keripik & Peyek") {
+        return `<svg width="92" height="62" viewBox="0 0 92 62" fill="none" aria-hidden="true">
+          <ellipse cx="36" cy="36" rx="15" ry="11" transform="rotate(-12 36 36)" fill="var(--highlight)" opacity="0.3" stroke="var(--highlight)" stroke-width="2"/>
+          <ellipse cx="55" cy="30" rx="15" ry="11" transform="rotate(14 55 30)" fill="var(--accent)" opacity="0.28" stroke="var(--accent)" stroke-width="2"/>
+          <circle cx="34" cy="35" r="2" fill="var(--text)"/>
+          <circle cx="57" cy="29" r="2" fill="var(--text)"/>
+        </svg>`;
+      }
+      return `<svg width="92" height="62" viewBox="0 0 92 62" fill="none" aria-hidden="true">
+        <path d="M26 24h40l-5 27H31L26 24Z" fill="var(--highlight)" opacity="0.24" stroke="var(--highlight)" stroke-width="2"/>
+        <circle cx="38" cy="35" r="5" fill="var(--accent)"/>
+        <circle cx="52" cy="38" r="4" fill="var(--text)" opacity="0.8"/>
+        <path d="M47 22c0-7 5-11 11-11-1 6-5 10-11 11Z" fill="var(--highlight)"/>
+      </svg>`;
+    }
+
+    function logoSVG() {
+      return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M5 13h14c0 4-3 7-7 7s-7-3-7-7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M12 11c0-3.5 2.5-6.5 6-7-0.5 3.5-3 6.5-6 7Z" fill="currentColor"/>
+        <path d="M12 11c0-2.8-2-5.2-4.8-5.6 0.4 2.8 2.4 5.2 4.8 5.6Z" fill="currentColor" opacity="0.72"/>
+      </svg>`;
+    }
+
+    /* =========================================================================
+       3. NAVIGASI RESPONSIF (DESKTOP TOP NAVBAR / MOBILE HAMBURGER DRAWER)
+       ========================================================================= */
+    function getNavConfig() {
+      if (state.role === "owner") {
+        const unv = calcCashSummary(DB.PEMASUKAN, DB.PENGELUARAN).unverified;
+        return {
+          primary: [
+            { id: "dashboard", label: "Dashboard" },
+            { id: "pemasukan", label: "Pemasukan", badge: DB.PEMASUKAN.filter(x=>x.status_validasi!=="Terverifikasi").length },
+            { id: "pengeluaran", label: "Pengeluaran", badge: DB.PENGELUARAN.filter(x=>x.status_validasi!=="Terverifikasi").length },
+            { id: "produk", label: "Menu Doyami" }
+          ],
+          more: [
+            { id: "laporan", label: "Laporan & Ekspor PDF/CSV" },
+            { id: "pengguna", label: "Kelola Pengguna" },
+            { id: "profil_usaha", label: "Profil & Jejak Doyami" },
+            { id: "etalase_preview", label: "Lihat Etalase Publik" }
+          ],
+          notifCount: unv
+        };
+      }
+      if (state.role === "admin") {
+        return {
+          primary: [
+            { id: "ringkasan", label: "Ringkasan" },
+            { id: "input_pemasukan", label: "Catat Pemasukan" },
+            { id: "input_pengeluaran", label: "Catat Pengeluaran" },
+            { id: "riwayat", label: "Riwayat" }
+          ],
+          more: [
+            { id: "daftar_menu", label: "Referensi Harga Menu" },
+            { id: "profil", label: "Profil Saya" }
+          ],
+          notifCount: DB.PEMASUKAN.filter(x=>x.status_validasi!=="Terverifikasi").length + DB.PENGELUARAN.filter(x=>x.status_validasi!=="Terverifikasi").length
+        };
+      }
+      return {
+        primary: [
+          { id: "katalog", label: "Katalog Menu (21)" },
+          { id: "tentang", label: "Tentang Doyami" }
+        ],
+        more: [],
+        notifCount: 0
+      };
+    }
+
+    function switchRole(role) {
+      state.role = role;
+      state.openDropdown = null;
+      state.simState = "normal";
+      const simSel = document.getElementById("stateSim");
+      if (simSel) simSel.value = "normal";
+      closeDrawer();
+      if (role === "owner") { state.currentUser = DB.PENGGUNA[0]; state.page = "dashboard"; }
+      else if (role === "admin") { state.currentUser = DB.PENGGUNA[1]; state.page = "ringkasan"; }
+      else if (role === "guest") { state.page = "katalog"; }
+      else if (role === "auth") { state.page = "auth"; }
+      runProgress();
+      render();
+    }
+
+    function navigate(pageId) {
+      if (pageId === "etalase_preview") {
+        switchRole("guest");
+        return;
+      }
+      state.page = pageId;
+      state.openDropdown = null;
+      state.simState = "normal";
+      const simSel = document.getElementById("stateSim");
+      if (simSel) simSel.value = "normal";
+      closeDrawer();
+      runProgress();
+      render();
+    }
+
+    function toggleDropdown(name) {
+      state.openDropdown = state.openDropdown === name ? null : name;
+      renderNavs();
+    }
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".dd-wrap") && state.openDropdown) {
+        state.openDropdown = null;
+        renderNavs();
+      }
+    });
+
+    function openDrawer() {
+      state.drawerOpen = true;
+      document.getElementById("navDrawer").classList.add("open");
+      document.getElementById("navDrawerBackdrop").classList.add("open");
+      const hb = document.getElementById("btnHamburger");
+      if (hb) hb.setAttribute("aria-expanded", "true");
+    }
+    function closeDrawer() {
+      state.drawerOpen = false;
+      document.getElementById("navDrawer").classList.remove("open");
+      document.getElementById("navDrawerBackdrop").classList.remove("open");
+      const hb = document.getElementById("btnHamburger");
+      if (hb) hb.setAttribute("aria-expanded", "false");
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { closeDrawer(); closeModal(); state.openDropdown = null; renderNavs(); }
+    });
+
+    function toggleViewport() {
+      const root = document.documentElement;
+      const shell = document.getElementById("appShell");
+      const toMobile = root.getAttribute("data-viewport") !== "mobile";
+      root.setAttribute("data-viewport", toMobile ? "mobile" : "desktop");
+      shell.classList.toggle("is-mobile-sim", toMobile);
+      closeDrawer();
+      const btn = document.getElementById("btnViewport");
+      btn.textContent = toMobile ? "Mobile ~390px" : "Desktop";
+      btn.classList.toggle("hi", toMobile);
+      showToast(toMobile ? "Simulasi Mobile (~390px): Navbar berganti Hamburger Drawer." : "Mode Desktop: Top Horizontal Navbar aktif.");
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const next = root.getAttribute("data-theme") === "dark" ? "oat" : "dark";
+      root.setAttribute("data-theme", next);
+      document.getElementById("btnTheme").textContent = next === "dark" ? "Dark Moringa & Gold" : "Warm Oat & Turmeric";
+      showToast(`Tema aktif: ${next === "dark" ? "Dark Moringa & Turmeric Gold" : "Warm Oat & Turmeric"}`);
+    }
+
+    function toggleAnnotations() {
+      const root = document.documentElement;
+      const on = root.getAttribute("data-annotations") === "on";
+      root.setAttribute("data-annotations", on ? "off" : "on");
+      const btn = document.getElementById("btnAnno");
+      btn.textContent = `DFD/ERD: ${on ? "OFF" : "ON"}`;
+      btn.classList.toggle("hi", !on);
+    }
+
+    function setSimState(val) {
+      if (val === "splash") {
+        document.getElementById("stateSim").value = state.simState;
+        replaySplash();
+        return;
+      }
+      state.simState = val;
+      const simSel = document.getElementById("stateSim");
+      if (simSel) simSel.value = val;
+      renderMain();
+    }
+
+    function renderNavs() {
+      document.querySelectorAll(".dev-bar [data-role]").forEach(b => b.classList.toggle("active", b.dataset.role === state.role));
+      const cfg = getNavConfig();
+      const allItems = [...cfg.primary, ...cfg.more];
+
+      document.getElementById("desktopNav").innerHTML = `
+        <a href="javascript:void(0)" class="brand" onclick="navigate('${cfg.primary[0]?.id || "katalog"}')">
+          <div class="brand-icon">${logoSVG()}</div>
+          <div>
+            <div class="brand-name">ProfiTrack</div>
+            <div class="brand-sub">UMKM Doyami</div>
+          </div>
+        </a>
+
+        <nav class="nav-links" aria-label="Navigasi utama desktop">
+          ${cfg.primary.map(it => `
+            <button class="nav-link ${state.page===it.id?"active":""}" onclick="navigate('${it.id}')">
+              <span>${it.label}</span>
+              ${it.badge ? `<span class="nav-badge">${it.badge}</span>` : ""}
+            </button>
+          `).join("")}
+          ${cfg.more.length ? `
+            <div class="dd-wrap">
+              <button class="nav-link ${cfg.more.some(m=>m.id===state.page)?"active":""}" onclick="toggleDropdown('more')">
+                Lainnya &#9662;
+              </button>
+              <div class="dd-menu left ${state.openDropdown==="more"?"open":""}">
+                ${cfg.more.map(m => `
+                  <button class="dd-item ${state.page===m.id?"active":""}" onclick="navigate('${m.id}')">
+                    <span>${m.label}</span>
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+          ` : ""}
+        </nav>
+
+        <div class="nav-actions">
+          ${(state.role === "owner" || state.role === "admin") ? `
+            <button class="icon-btn" onclick="navigate('${state.role==="owner"?"pemasukan":"riwayat"}')" aria-label="Catatan perlu cek">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 7h18s-3 0-3-7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13.7 20a2 2 0 0 1-3.4 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              ${cfg.notifCount ? `<span class="icon-dot">${cfg.notifCount}</span>` : ""}
+            </button>
+            <div class="dd-wrap">
+              <button class="icon-btn" onclick="toggleDropdown('profile')">
+                <span>${esc((state.currentUser?.nama || "User").split(" ")[0])} &#9662;</span>
+              </button>
+              <div class="dd-menu ${state.openDropdown==="profile"?"open":""}">
+                <div style="padding:6px 10px;border-bottom:1px solid var(--border);margin-bottom:4px;">
+                  <div style="font-weight:800;font-size:0.8rem;">${esc(state.currentUser?.nama || "-")}</div>
+                  <div class="mono" style="font-size:0.66rem;color:var(--muted);">Peran: ${(state.currentUser?.peran || "-").toUpperCase()}</div>
+                </div>
+                <button class="dd-item" onclick="navigate('profil')">Profil Saya &amp; Password</button>
+                <button class="dd-item" onclick="switchRole('auth')">Keluar</button>
+              </div>
+            </div>
+          ` : `
+            <a class="btn btn-hi btn-sm" href="https://wa.me/62${DOYAMI_PROFILE.wa.slice(1)}" target="_blank" rel="noopener">WA Doyami</a>
+            <button class="btn btn-cta btn-sm" onclick="switchRole('auth')">Login Staff</button>
+          `}
+        </div>
+      `;
+
+      document.getElementById("mobileHeader").innerHTML = `
+        <button id="btnHamburger" class="hamburger-btn" aria-label="Buka menu navigasi" aria-expanded="${state.drawerOpen}" onclick="openDrawer()">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <div class="brand">
+          <div class="brand-icon" style="width:28px;height:28px;">${logoSVG()}</div>
+          <div class="brand-name" style="font-size:0.94rem;">ProfiTrack</div>
+        </div>
+        ${(state.role === "owner" || state.role === "admin") ? `
+          <button class="icon-btn" onclick="navigate('${state.role==="owner"?"pemasukan":"riwayat"}')" aria-label="Notifikasi">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 7h18s-3 0-3-7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+            ${cfg.notifCount ? `<span class="icon-dot">${cfg.notifCount}</span>` : ""}
+          </button>
+        ` : `<button class="btn btn-cta btn-sm" style="padding:5px 9px;" onclick="switchRole('auth')">Login</button>`}
+      `;
+
+      document.getElementById("navDrawer").innerHTML = `
+        <div class="nd-head">
+          <div class="brand">
+            <div class="brand-icon" style="width:30px;height:30px;">${logoSVG()}</div>
+            <div>
+              <div class="brand-name" style="font-size:0.94rem;">ProfiTrack</div>
+              <div class="brand-sub">UMKM Doyami</div>
+            </div>
+          </div>
+          <button class="icon-btn" style="width:32px;height:32px;padding:0;" onclick="closeDrawer()" aria-label="Tutup menu">&#10005;</button>
+        </div>
+        <div class="nd-profile">
+          <div style="font-weight:800;font-size:0.86rem;">${state.role==="guest" ? "Pengunjung (Etalase Publik)" : esc(state.currentUser?.nama || "Belum Login")}</div>
+          <div class="mono" style="font-size:0.68rem;color:var(--muted);">Mode: ${state.role==="guest"?"ETALASE MENU":(state.currentUser?.peran||"GUEST").toUpperCase()}</div>
+        </div>
+        <div class="nd-list">
+          ${allItems.map(it => `
+            <button class="nd-item ${state.page===it.id?"active":""}" onclick="navigate('${it.id}')">
+              <span>${it.label}</span>
+              ${it.badge ? `<span class="nav-badge">${it.badge}</span>` : ""}
+            </button>
+          `).join("")}
+          <div style="height:1px;background:var(--border);margin:6px 4px;"></div>
+          <button class="nd-item" onclick="toggleTheme();renderNavs()">
+            <span>Tema: ${document.documentElement.getAttribute("data-theme")==="dark"?"Dark Moringa":"Warm Oat"}</span>
+          </button>
+        </div>
+        <div class="nd-foot">
+          ${(state.role==="owner"||state.role==="admin")
+            ? `<button class="btn btn-cta" style="width:100%;" onclick="switchRole('auth')">Keluar</button>`
+            : `<button class="btn btn-cta" style="width:100%;" onclick="switchRole('auth')">Login Owner / Admin</button>`}
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       4. UI STATES (SKELETON, EMPTY, 403, 404, 500, EXPIRED)
+       ========================================================================= */
+    function renderSimState() {
+      const s = state.simState;
+      if (s === "skeleton") {
+        return `<div class="grid-4" style="margin-bottom:14px;">
+          ${[1,2,3,4].map(() => `<div class="card"><div class="skel" style="height:12px;width:55%;margin-bottom:10px;"></div><div class="skel" style="height:26px;width:82%;"></div></div>`).join("")}
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="skel" style="height:185px;"></div></div>
+          <div class="card"><div class="skel" style="height:185px;"></div></div>
+        </div>`;
+      }
+      if (s === "empty") {
+        return `<div class="state-box">
+          <svg width="56" height="56" viewBox="0 0 24 24" fill="none"><rect x="4" y="6" width="16" height="13" rx="2" stroke="var(--muted)" stroke-width="1.6"/><path d="M4 11h16" stroke="var(--muted)" stroke-width="1.6"/></svg>
+          <h3>Belum Ada Transaksi</h3>
+          <p class="page-desc">Filter periode atau kanal yang dipilih belum memiliki catatan pemasukan maupun pengeluaran.</p>
+          <button class="btn btn-hi btn-sm" onclick="setSimState('normal')">Kembali ke Normal</button>
+        </div>`;
+      }
+      if (s === "403") {
+        return `<div class="state-box">
+          <div class="mono" style="font-size:2.2rem;font-weight:800;color:var(--warn-text);">403</div>
+          <h3>Akses Ditolak (Forbidden)</h3>
+          <p class="page-desc">Sesuai Batasan Masalah laporan (2 peran: Owner &amp; Admin), akun Admin tidak diizinkan membuka kelola pengguna atau menghapus laporan Owner.</p>
+          <button class="btn btn-cta btn-sm" onclick="setSimState('normal')">Kembali</button>
+        </div>`;
+      }
+      if (s === "404") {
+        return `<div class="state-box">
+          <div class="mono" style="font-size:2.2rem;font-weight:800;color:var(--muted);">404</div>
+          <h3>Halaman Tidak Ditemukan</h3>
+          <p class="page-desc">Tautan yang Anda tuju tidak tersedia di sistem ProfiTrack UMKM Doyami.</p>
+          <button class="btn btn-hi btn-sm" onclick="switchRole('owner')">Kembali ke Dashboard</button>
+        </div>`;
+      }
+      if (s === "500") {
+        return `<div class="state-box">
+          <div class="mono" style="font-size:2.2rem;font-weight:800;color:var(--danger-text);">500</div>
+          <h3>Gagal Koneksi Basis Data</h3>
+          <p class="page-desc">Pastikan layanan MySQL/MariaDB di XAMPP sudah aktif lalu tekan tombol Coba Lagi.</p>
+          <button class="btn btn-cta btn-sm" onclick="withBtnLoading(this,()=>setSimState('normal'))">Coba Lagi</button>
+        </div>`;
+      }
+      if (s === "expired") {
+        return `<div class="notice">Sesi login PHP Anda telah berakhir. Silakan login kembali sebagai Owner atau Admin.</div>` + renderAuth();
+      }
+      return null;
+    }
+
+    /* =========================================================================
+       5. GRAFIK SVG DINAMIS (SESUAI PALET & TEMA)
+       ========================================================================= */
+    function buildMonthlyTrendSVG() {
+      const months = [
+        { k: "2026-10", lbl: "Okt" },
+        { k: "2026-11", lbl: "Nov" },
+        { k: "2026-12", lbl: "Des" }
+      ];
+      const inc = months.map(m => DB.PEMASUKAN.filter(x => x.tanggal.startsWith(m.k)).reduce((s,x)=>s+x.nominal, 0));
+      const out = months.map(m => DB.PENGELUARAN.filter(x => x.tanggal.startsWith(m.k)).reduce((s,x)=>s+x.nominal, 0));
+      const prof = inc.map((v,i) => Math.max(0, v - out[i]));
+      const W=460, H=195, pL=48, pR=14, pT=16, pB=26;
+      const max = Math.max(...inc, ...out, 1000000) * 1.1;
+      const x = i => pL + i * (W - pL - pR) / (months.length - 1);
+      const y = v => pT + (H - pT - pB) * (1 - v / max);
+      const path = arr => arr.map((v,i)=>`${i===0?"M":"L"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+      return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
+        ${[0,0.5,1].map(f=>{
+          const yy = pT + (H-pT-pB)*(1-f);
+          return `<line x1="${pL}" y1="${yy}" x2="${W-pR}" y2="${yy}" stroke="var(--border)" stroke-dasharray="3 3"/>
+                  <text x="${pL-6}" y="${yy+3}" text-anchor="end" font-size="9" fill="var(--muted)" font-family="var(--font-mono)">${(max*f/1000000).toFixed(1)}jt</text>`;
+        }).join("")}
+        <path d="${path(inc)}" fill="none" stroke="var(--chart-in)" stroke-width="2.8"/>
+        <path d="${path(out)}" fill="none" stroke="var(--chart-out)" stroke-width="2.4"/>
+        <path d="${path(prof)}" fill="none" stroke="var(--chart-profit)" stroke-width="2" stroke-dasharray="5 3"/>
+        ${months.map((m,i)=>`
+          <circle cx="${x(i)}" cy="${y(inc[i])}" r="4" fill="var(--chart-in)"/>
+          <circle cx="${x(i)}" cy="${y(out[i])}" r="3.5" fill="var(--chart-out)"/>
+          <text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--muted)" font-family="var(--font-mono)">${m.lbl} 2026</text>
+        `).join("")}
+      </svg>
+      <div class="mono" style="font-size:0.68rem;color:var(--muted);margin-top:6px;">Hijau: Pemasukan &bull; Kuning Emas: Pengeluaran &bull; Putus-putus: Laba Usaha</div>`;
+    }
+
+    function buildTopProductsSVG(incomes) {
+      const top = getTopProducts(incomes).slice(0, 6);
+      if (!top.length) return `<p class="page-desc">Belum ada rincian produk terjual di periode ini.</p>`;
+      const max = Math.max(...top.map(d => d.qty), 5);
+      return top.map((d, i) => `
+        <div class="hbar-row">
+          <div class="hbar-label">
+            <span><strong>${i+1}. ${esc(d.nama)}</strong></span>
+            <span class="mono">${d.qty} pcs &bull; ${rp(d.omzet)}</span>
+          </div>
+          <div class="hbar-track">
+            <div class="hbar-fill" style="width:${Math.max(4, Math.round(d.qty/max*100))}%;background:${i===0?"var(--chart-in)":i===1?"var(--chart-out)":"var(--border-strong)"};"></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function buildExpenseCatSVG(expenses) {
+      const data = getExpenseBreakdown(expenses);
+      const total = data.reduce((s, d) => s + d.total, 0) || 1;
+      return data.map((d, i) => {
+        const pct = Math.round((d.total / total) * 100);
+        return `<div class="hbar-row">
+          <div class="hbar-label">
+            <span>${esc(d.kategori)}</span>
+            <span class="mono">${rp(d.total)} (${pct}%)</span>
+          </div>
+          <div class="hbar-track">
+            <div class="hbar-fill" style="width:${d.total?Math.max(3,pct):0}%;background:${i===0?"var(--chart-out)":i===1?"var(--chart-in)":"var(--chart-alt)"};"></div>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    function buildChannelSVG(incomes) {
+      const data = getChannelBreakdown(incomes);
+      const total = data.reduce((s, d) => s + d.total, 0) || 1;
+      return data.map((d, i) => {
+        const pct = Math.round((d.total / total) * 100);
+        return `<div class="hbar-row">
+          <div class="hbar-label">
+            <span>${esc(d.kanal)}</span>
+            <span class="mono">${rp(d.total)} (${pct}%)</span>
+          </div>
+          <div class="hbar-track">
+            <div class="hbar-fill" style="width:${d.total?Math.max(3,pct):0}%;background:${i%2===0?"var(--chart-in)":"var(--chart-out)"};"></div>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    /* =========================================================================
+       6. HALAMAN OWNER (NOVI RISDAYANTI — 100% CASH BASIS SESUAI LAPORAN)
+       ========================================================================= */
+    function renderOwnerPage() {
+      if (state.page === "pemasukan") {
+        const rows = DB.PEMASUKAN.filter(x => state.inFilterChannel === "ALL" || x.kanal === state.inFilterChannel);
+        const total = rows.reduce((s, x) => s + x.nominal, 0);
+        return `
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Data Pemasukan (Uang Masuk) <span class="anno">TABEL: pemasukan</span></h1>
+              <p class="page-desc">Total filter aktif: <strong class="mono">${rp(total)}</strong> (${rows.length} transaksi) &bull; 4 kanal resmi laporan.</p>
+            </div>
+            <button class="btn btn-cta btn-sm" onclick="openAddIncomeModal()">+ Tambah Pemasukan</button>
+          </div>
+          <div class="tabs">
+            <button class="tab ${state.inFilterChannel==="ALL"?"active":""}" onclick="state.inFilterChannel='ALL';renderMain()">Semua Kanal</button>
+            ${INCOME_CHANNELS.map(c => `<button class="tab ${state.inFilterChannel===c?"active":""}" onclick="state.inFilterChannel='${c}';renderMain()">${c}</button>`).join("")}
+          </div>
+          <div class="card">
+            <div class="desktop-table-wrap">
+              <table>
+                <thead><tr><th>Kode</th><th>Tanggal</th><th>Kanal</th><th>Keterangan</th><th>Metode</th><th class="text-right">Nominal</th><th>Status</th><th>Aksi</th></tr></thead>
+                <tbody>
+                  ${rows.map(x => `<tr>
+                    <td class="mono">${x.kode}</td>
+                    <td class="mono">${x.tanggal}</td>
+                    <td>${esc(x.kanal)}</td>
+                    <td>${esc(x.keterangan)}</td>
+                    <td>${esc(x.metode)}</td>
+                    <td class="mono text-right"><strong>${rp(x.nominal)}</strong></td>
+                    <td>${badge(x.status_validasi)}</td>
+                    <td style="white-space:nowrap;">
+                      <button class="btn btn-sm" onclick="openNota(${x.id})">Nota</button>
+                      ${x.status_validasi!=="Terverifikasi"?`<button class="btn btn-hi btn-sm" onclick="verifyTr('in',${x.id})">Cek OK</button>`:""}
+                      <button class="btn btn-danger btn-sm" onclick="confirmDeleteModal('${x.kode}',()=>{DB.PEMASUKAN=DB.PEMASUKAN.filter(r=>r.id!==${x.id});showToast('Transaksi ${x.kode} dihapus.');render();})">Hapus</button>
+                    </td>
+                  </tr>`).join("")}
+                </tbody>
+              </table>
+            </div>
+            <div class="mobile-cards">
+              ${rows.map(x => `<div class="m-card">
+                <div class="m-card-row"><strong class="mono">${x.kode}</strong>${badge(x.status_validasi)}</div>
+                <div class="m-card-row"><span>${esc(x.kanal)} &bull; ${x.tanggal}</span><strong class="mono">${rp(x.nominal)}</strong></div>
+                <div style="font-size:0.74rem;color:var(--muted);">${esc(x.keterangan)}</div>
+                <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;">
+                  <button class="btn btn-sm" onclick="openNota(${x.id})">Nota</button>
+                  ${x.status_validasi!=="Terverifikasi"?`<button class="btn btn-hi btn-sm" onclick="verifyTr('in',${x.id})">Cek OK</button>`:""}
+                  <button class="btn btn-danger btn-sm" onclick="confirmDeleteModal('${x.kode}',()=>{DB.PEMASUKAN=DB.PEMASUKAN.filter(r=>r.id!==${x.id});showToast('Transaksi ${x.kode} dihapus.');render();})">Hapus</button>
+                </div>
+              </div>`).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.page === "pengeluaran") {
+        const rows = DB.PENGELUARAN.filter(x => state.outFilterCat === "ALL" || x.kategori === state.outFilterCat);
+        const total = rows.reduce((s, x) => s + x.nominal, 0);
+        return `
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Pengeluaran Operasional (Uang Keluar) <span class="anno">TABEL: pengeluaran</span></h1>
+              <p class="page-desc">Total filter aktif: <strong class="mono">${rp(total)}</strong> (${rows.length} catatan) &bull; 6 kategori resmi laporan.</p>
+            </div>
+            <button class="btn btn-cta btn-sm" onclick="openAddExpenseModal()">+ Tambah Pengeluaran</button>
+          </div>
+          <div class="tabs">
+            <button class="tab ${state.outFilterCat==="ALL"?"active":""}" onclick="state.outFilterCat='ALL';renderMain()">Semua</button>
+            ${EXPENSE_CATEGORIES.map(c => `<button class="tab ${state.outFilterCat===c?"active":""}" onclick="state.outFilterCat='${c}';renderMain()">${c}</button>`).join("")}
+          </div>
+          <div class="card">
+            <div class="desktop-table-wrap">
+              <table>
+                <thead><tr><th>Kode</th><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Bukti Nota</th><th class="text-right">Nominal</th><th>Status</th><th>Aksi</th></tr></thead>
+                <tbody>
+                  ${rows.map(x => `<tr>
+                    <td class="mono">${x.kode}</td>
+                    <td class="mono">${x.tanggal}</td>
+                    <td>${badge(x.kategori)}</td>
+                    <td>${esc(x.ket)}</td>
+                    <td class="mono" style="font-size:0.72rem;">${esc(x.bukti)}</td>
+                    <td class="mono text-right"><strong>${rp(x.nominal)}</strong></td>
+                    <td>${badge(x.status_validasi)}</td>
+                    <td style="white-space:nowrap;">
+                      ${x.status_validasi!=="Terverifikasi"?`<button class="btn btn-hi btn-sm" onclick="verifyTr('out',${x.id})">Cek OK</button>`:""}
+                      <button class="btn btn-danger btn-sm" onclick="confirmDeleteModal('${x.kode}',()=>{DB.PENGELUARAN=DB.PENGELUARAN.filter(r=>r.id!==${x.id});showToast('Pengeluaran ${x.kode} dihapus.');render();})">Hapus</button>
+                    </td>
+                  </tr>`).join("")}
+                </tbody>
+              </table>
+            </div>
+            <div class="mobile-cards">
+              ${rows.map(x => `<div class="m-card">
+                <div class="m-card-row"><strong>${esc(x.kategori)}</strong>${badge(x.status_validasi)}</div>
+                <div class="m-card-row"><span class="mono">${x.kode} &bull; ${x.tanggal}</span><strong class="mono">${rp(x.nominal)}</strong></div>
+                <div style="font-size:0.74rem;color:var(--muted);">${esc(x.ket)} &bull; Bukti: ${esc(x.bukti)}</div>
+                <div style="display:flex;gap:6px;margin-top:4px;">
+                  ${x.status_validasi!=="Terverifikasi"?`<button class="btn btn-hi btn-sm" onclick="verifyTr('out',${x.id})">Cek OK</button>`:""}
+                  <button class="btn btn-danger btn-sm" onclick="confirmDeleteModal('${x.kode}',()=>{DB.PENGELUARAN=DB.PENGELUARAN.filter(r=>r.id!==${x.id});showToast('Pengeluaran ${x.kode} dihapus.');render();})">Hapus</button>
+                </div>
+              </div>`).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.page === "produk") {
+        const list = DB.PRODUK.filter(p => {
+          const okC = state.prodCat === "ALL" || p.kategori === state.prodCat;
+          const okS = !state.prodSearch || p.nama.toLowerCase().includes(state.prodSearch.toLowerCase()) || p.komposisi.toLowerCase().includes(state.prodSearch.toLowerCase());
+          return okC && okS;
+        });
+        return `
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Katalog Menu Doyami (${DB.PRODUK.length} Produk Asli) <span class="anno">TABEL: produk</span></h1>
+              <p class="page-desc">Selaras riset KKI BI 2026, SMEXPO Pertamina, Banner Booth Jakabaring &amp; Flyer Festival Rempah.</p>
+            </div>
+            <button class="btn btn-cta btn-sm" onclick="openProductFormModal(null)">+ Tambah Menu</button>
+          </div>
+          <div class="card" style="padding:10px;">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <input id="prodSearchInput" class="input" style="flex:1;min-width:170px;" placeholder="Cari menu atau bahan (mis. kelor, tenggiri, jahe)..." value="${esc(state.prodSearch)}" oninput="state.prodSearch=this.value;renderMain()" />
+              <select class="input" style="width:auto;min-width:190px;" onchange="state.prodCat=this.value;renderMain()">
+                <option value="ALL" ${state.prodCat==="ALL"?"selected":""}>Semua Kategori (5)</option>
+                ${PRODUCT_CATEGORIES.map(c => `<option value="${c}" ${state.prodCat===c?"selected":""}>${c}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+          <div class="card">
+            <div class="desktop-table-wrap">
+              <table>
+                <thead><tr><th>Menu</th><th>Kategori</th><th>Kemasan</th><th class="text-right">Harga Jual</th><th>Label</th><th>Status</th><th>Aksi</th></tr></thead>
+                <tbody>
+                  ${list.map(p => `<tr>
+                    <td><strong>${esc(p.nama)}</strong><div style="font-size:0.7rem;color:var(--muted);">${esc(p.sumber)}</div></td>
+                    <td>${esc(p.kategori)}</td>
+                    <td class="mono" style="font-size:0.73rem;">${esc(p.kemasan)}</td>
+                    <td class="mono text-right"><strong>${rp(p.harga)}</strong></td>
+                    <td>${(p.label||[]).slice(0,2).map(l=>`<span class="badge b-info" style="margin:1px;">${esc(l)}</span>`).join("")}</td>
+                    <td>${badge(p.status_aktif?"Aktif":"Nonaktif")}</td>
+                    <td style="white-space:nowrap;">
+                      <button class="btn btn-sm" onclick="openProductFormModal(${p.id})">Edit</button>
+                      <button class="btn btn-sm" onclick="toggleProductActive(${p.id})">${p.status_aktif?"Nonaktifkan":"Aktifkan"}</button>
+                    </td>
+                  </tr>`).join("")}
+                </tbody>
+              </table>
+            </div>
+            <div class="mobile-cards">
+              ${list.map(p => `<div class="m-card">
+                <div class="m-card-row"><strong>${esc(p.nama)}</strong>${badge(p.status_aktif?"Aktif":"Nonaktif")}</div>
+                <div class="m-card-row"><span>${esc(p.kategori)} &bull; ${esc(p.kemasan)}</span><strong class="mono">${rp(p.harga)}</strong></div>
+                <div style="font-size:0.72rem;color:var(--muted);">${esc(p.komposisi)}</div>
+                <div style="display:flex;gap:6px;margin-top:4px;">
+                  <button class="btn btn-sm" onclick="openProductFormModal(${p.id})">Edit</button>
+                  <button class="btn btn-sm" onclick="toggleProductActive(${p.id})">${p.status_aktif?"Nonaktifkan":"Aktifkan"}</button>
+                </div>
+              </div>`).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.page === "laporan") {
+        const inc = filterByPeriod(DB.PEMASUKAN, state.reportPeriod, state.reportFrom, state.reportTo);
+        const out = filterByPeriod(DB.PENGELUARAN, state.reportPeriod, state.reportFrom, state.reportTo);
+        const sum = calcCashSummary(inc, out);
+        const top = getTopProducts(inc);
+        const expCat = getExpenseBreakdown(out);
+        const ch = getChannelBreakdown(inc);
+        return `
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Laporan Keuangan &amp; Ekspor (PDF / Excel) <span class="anno">DFD: LAPORAN BULANAN</span></h1>
+              <p class="page-desc">Siap cetak kertas krem terang untuk arsip maupun pelaporan mitra pembina seperti <strong>Bank Indonesia / Sultan Muda</strong>.</p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;" class="no-print">
+              <button class="btn btn-hi btn-sm" onclick="withBtnLoading(this,exportCSV)">Unduh CSV (Excel)</button>
+              <button class="btn btn-sm" onclick="downloadSQL()">Unduh Draft .sql</button>
+              <button class="btn btn-cta btn-sm" onclick="window.print()">Cetak / Simpan PDF</button>
+            </div>
+          </div>
+
+          <div class="card no-print">
+            <div class="form-grid">
+              <div class="field"><label>Periode Laporan</label>
+                <select class="input" onchange="state.reportPeriod=this.value;renderMain()">
+                  ${["Harian","Mingguan","Bulanan","Tahunan","Kustom"].map(p => `<option ${state.reportPeriod===p?"selected":""}>${p}</option>`).join("")}
+                </select>
+              </div>
+              <div class="field"><label>Dari Tanggal (Kustom)</label><input type="date" class="input" value="${state.reportFrom}" onchange="state.reportFrom=this.value;if(state.reportPeriod==='Kustom')renderMain()" /></div>
+              <div class="field"><label>Sampai Tanggal (Kustom)</label><input type="date" class="input" value="${state.reportTo}" onchange="state.reportTo=this.value;if(state.reportPeriod==='Kustom')renderMain()" /></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>Ringkasan Laba Usaha &mdash; UMKM Doyami (${state.reportPeriod})</span><span class="mono" style="font-size:0.75rem;color:var(--muted);">Cash Basis</span></div>
+            <div class="desktop-table-wrap" style="display:block;">
+              <table><tbody>
+                <tr><td>Total Pemasukan (${inc.length} transaksi)</td><td class="mono text-right"><strong>${rp(sum.totalMasuk)}</strong></td></tr>
+                <tr><td>(&minus;) Total Pengeluaran Operasional (${out.length} catatan)</td><td class="mono text-right">${rp(sum.totalKeluar)}</td></tr>
+                <tr style="background:${sum.laba>=0?'var(--ok-bg)':'var(--danger-bg)'};color:${sum.laba>=0?'var(--ok-text)':'var(--danger-text)'};">
+                  <td><strong>Laba Usaha Bersih (Margin ${sum.margin}%)</strong></td>
+                  <td class="mono text-right"><strong>${rp(sum.laba)}</strong></td>
+                </tr>
+              </tbody></table>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title">Rekap Penjualan per Kanal</div>
+              <div class="desktop-table-wrap" style="display:block;"><table><thead><tr><th>Kanal</th><th class="text-right">Total</th></tr></thead><tbody>
+                ${ch.map(c => `<tr><td>${esc(c.kanal)}</td><td class="mono text-right">${rp(c.total)}</td></tr>`).join("")}
+              </tbody></table></div>
+            </div>
+            <div class="card">
+              <div class="card-title">Rekap Pengeluaran per Kategori</div>
+              <div class="desktop-table-wrap" style="display:block;"><table><thead><tr><th>Kategori</th><th class="text-right">Total</th></tr></thead><tbody>
+                ${expCat.map(e => `<tr><td>${esc(e.kategori)}</td><td class="mono text-right">${rp(e.total)}</td></tr>`).join("")}
+              </tbody></table></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Rekap Produk Terlaris (${state.reportPeriod})</div>
+            ${!top.length ? `<p class="page-desc">Belum ada rincian produk di periode ini.</p>` : `
+              <div class="desktop-table-wrap" style="display:block;"><table><thead><tr><th>#</th><th>Produk</th><th>Kategori</th><th class="text-center">Qty Terjual</th><th class="text-right">Omzet</th></tr></thead><tbody>
+                ${top.map((t,i)=>`<tr><td class="mono">${i+1}</td><td><strong>${esc(t.nama)}</strong></td><td>${esc(t.kategori)}</td><td class="mono text-center">${t.qty}</td><td class="mono text-right">${rp(t.omzet)}</td></tr>`).join("")}
+              </tbody></table></div>
+            `}
+          </div>
+        `;
+      }
+
+      if (state.page === "pengguna") {
+        return `
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Kelola Pengguna (Owner &amp; Admin) <span class="anno">TABEL: pengguna</span></h1>
+              <p class="page-desc">Sesuai Batasan Masalah laporan: 2 peran utama untuk menjaga kerahasiaan data keuangan.</p>
+            </div>
+            <button class="btn btn-cta btn-sm" onclick="openAddUserModal()">+ Tambah Admin</button>
+          </div>
+          <div class="card">
+            <div class="desktop-table-wrap">
+              <table><thead><tr><th>Nama</th><th>Username</th><th>Peran</th><th>No. Telepon</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
+                ${DB.PENGGUNA.map(u => `<tr>
+                  <td><strong>${esc(u.nama)}</strong></td>
+                  <td class="mono">${esc(u.username)}</td>
+                  <td>${badge(u.peran)}</td>
+                  <td class="mono">${esc(u.telp)}</td>
+                  <td>${badge(u.status_aktif?"Aktif":"Nonaktif")}</td>
+                  <td style="white-space:nowrap;">
+                    <button class="btn btn-sm" onclick="showToast('Simulasi: Reset password ${esc(u.username)} terkirim.')">Reset Pass</button>
+                    <button class="btn btn-sm" ${u.id===1?"disabled":""} onclick="toggleUserActive(${u.id})">${u.status_aktif?"Nonaktifkan":"Aktifkan"}</button>
+                  </td>
+                </tr>`).join("")}
+              </tbody></table>
+            </div>
+            <div class="mobile-cards">
+              ${DB.PENGGUNA.map(u => `<div class="m-card">
+                <div class="m-card-row"><strong>${esc(u.nama)}</strong>${badge(u.status_aktif?"Aktif":"Nonaktif")}</div>
+                <div class="m-card-row"><span class="mono">${esc(u.username)} &bull; ${u.peran}</span><span>${esc(u.telp)}</span></div>
+                <div style="display:flex;gap:6px;margin-top:4px;">
+                  <button class="btn btn-sm" onclick="showToast('Simulasi: Reset password terkirim.')">Reset Pass</button>
+                  <button class="btn btn-sm" ${u.id===1?"disabled":""} onclick="toggleUserActive(${u.id})">${u.status_aktif?"Nonaktifkan":"Aktifkan"}</button>
+                </div>
+              </div>`).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.page === "profil_usaha") {
+        return renderTentangDoyami(true);
+      }
+
+      // DEFAULT: DASHBOARD OWNER
+      const inc = filterByPeriod(DB.PEMASUKAN, state.dashPeriod);
+      const out = filterByPeriod(DB.PENGELUARAN, state.dashPeriod);
+      const sum = calcCashSummary(inc, out);
+      const top = getTopProducts(inc);
+      const best = top[0];
+      return `
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Dashboard Laba Usaha <span class="anno">CASH BASIS &bull; REAL-TIME</span></h1>
+            <p class="page-desc">Halo, <strong>${esc(DOYAMI_PROFILE.owner)}</strong> &bull; <code class="mono">Laba = Total Pemasukan &minus; Total Pengeluaran</code></p>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <select class="input" style="width:auto;" onchange="state.dashPeriod=this.value;renderMain()" aria-label="Filter Periode Dashboard">
+              ${["Harian","Mingguan","Bulanan","Tahunan"].map(p => `<option ${state.dashPeriod===p?"selected":""}>${p}</option>`).join("")}
+            </select>
+            <button class="btn btn-cta btn-sm" onclick="navigate('laporan')">Ekspor PDF/CSV</button>
+          </div>
+        </div>
+
+        ${sum.unverified ? `<div class="notice">Ada <strong>${sum.unverified}</strong> catatan dari Admin berstatus <em>Menunggu Cek</em>. Periksa di menu Pemasukan atau Pengeluaran agar laporan bulanan akurat.</div>` : ""}
+
+        <div class="grid-4" style="margin-bottom:14px;">
+          <div class="kpi"><div class="kpi-label">Total Pemasukan (${state.dashPeriod})</div><div class="kpi-val">${rp(sum.totalMasuk)}</div><div class="kpi-sub">${inc.length} transaksi masuk</div></div>
+          <div class="kpi cta"><div class="kpi-label">Total Pengeluaran (${state.dashPeriod})</div><div class="kpi-val">${rp(sum.totalKeluar)}</div><div class="kpi-sub">${out.length} catatan keluar</div></div>
+          <div class="kpi"><div class="kpi-label">Laba Usaha Real-Time</div><div class="kpi-val">${rp(sum.laba)}</div><div class="kpi-sub">Margin: <strong>${sum.margin}%</strong> &bull; ${badge(sum.laba>=0?"Laba":"Rugi")}</div></div>
+          <div class="kpi cta"><div class="kpi-label">Produk Terlaris</div><div class="kpi-val" style="font-size:0.95rem;">${best ? esc(best.nama) : "-"}</div><div class="kpi-sub">${best ? `${best.qty} pcs terjual` : "Belum ada data"}</div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Tren Keuangan Okt &ndash; Des 2026</div>
+            ${buildMonthlyTrendSVG()}
+          </div>
+          <div class="card">
+            <div class="card-title">Produk Terlaris (${state.dashPeriod})</div>
+            ${buildTopProductsSVG(inc)}
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Sumber Pemasukan per Kanal</div>
+            ${buildChannelSVG(inc)}
+          </div>
+          <div class="card">
+            <div class="card-title">Pengeluaran per Kategori</div>
+            ${buildExpenseCatSVG(out)}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Transaksi Pemasukan Terbaru</span><button class="btn btn-sm" onclick="navigate('pemasukan')">Lihat Semua</button></div>
+          <div class="desktop-table-wrap">
+            <table><thead><tr><th>Kode</th><th>Tanggal</th><th>Kanal</th><th>Keterangan</th><th class="text-right">Nominal</th><th>Status</th></tr></thead><tbody>
+              ${DB.PEMASUKAN.slice(-5).reverse().map(x => `<tr>
+                <td class="mono">${x.kode}</td><td class="mono">${x.tanggal}</td><td>${esc(x.kanal)}</td><td>${esc(x.keterangan)}</td><td class="mono text-right"><strong>${rp(x.nominal)}</strong></td><td>${badge(x.status_validasi)}</td>
+              </tr>`).join("")}
+            </tbody></table>
+          </div>
+          <div class="mobile-cards">
+            ${DB.PEMASUKAN.slice(-5).reverse().map(x => `<div class="m-card">
+              <div class="m-card-row"><strong class="mono">${x.kode}</strong>${badge(x.status_validasi)}</div>
+              <div class="m-card-row"><span>${esc(x.kanal)} &bull; ${x.tanggal}</span><strong class="mono">${rp(x.nominal)}</strong></div>
+              <div style="font-size:0.74rem;color:var(--muted);">${esc(x.keterangan)}</div>
+            </div>`).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       7. HALAMAN ADMIN (OPERATOR / PENCATAT CEPAT DI LAPANGAN & BAZAR)
+       ========================================================================= */
+    function renderAdminPage() {
+      if (state.page === "input_pemasukan") {
+        const filtered = DB.PRODUK.filter(p => p.status_aktif && (state.posCat === "ALL" || p.kategori === state.posCat) && (!state.posSearch || p.nama.toLowerCase().includes(state.posSearch.toLowerCase())));
+        const posTotal = state.posCart.reduce((s, c) => s + (getProd(c.id_produk)?.harga || 0) * c.qty, 0);
+        return `
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Catat Pemasukan Cepat <span class="anno">TABEL: pemasukan &amp; detail_pemasukan</span></h1>
+              <p class="page-desc">Dirancang agar pencatatan transaksi bazar/online hanya butuh hitungan detik.</p>
+            </div>
+            <div class="tabs" style="margin:0;">
+              <button class="tab ${state.posMode==="pos"?"active":""}" onclick="state.posMode='pos';renderMain()">Pilih Menu (POS)</button>
+              <button class="tab ${state.posMode==="manual"?"active":""}" onclick="state.posMode='manual';renderMain()">Nominal Cepat</button>
+            </div>
+          </div>
+
+          ${state.posMode === "manual" ? `
+            <div class="card" style="max-width:620px;">
+              <form onsubmit="event.preventDefault();withBtnLoading(this.querySelector('button[type=submit]'),submitManualIncome)">
+                <div class="form-grid">
+                  <div class="field"><label>Tanggal</label><input id="miTgl" type="date" class="input" value="2026-12-21" required /></div>
+                  <div class="field"><label>Kanal</label><select id="miKanal" class="input">${INCOME_CHANNELS.map(c=>`<option>${c}</option>`).join("")}</select></div>
+                  <div class="field"><label>Metode</label><select id="miMet" class="input">${PAYMENT_METHODS.map(m=>`<option>${m}</option>`).join("")}</select></div>
+                  <div class="field"><label>Nominal Total (Rp)</label><input id="miNom" type="number" min="1000" class="input" required placeholder="Mis. 180000" /></div>
+                </div>
+                <div class="field"><label>Keterangan Penjualan</label><input id="miKet" class="input" required placeholder="Mis. Paket bazar / reseller" /></div>
+                <button type="submit" class="btn btn-cta">Simpan Pemasukan</button>
+              </form>
+            </div>
+          ` : `
+            <div class="pos-layout">
+              <div class="card" style="margin:0;">
+                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+                  <input id="posSearchInput" class="input" style="flex:1;min-width:150px;" placeholder="Cari menu Doyami..." value="${esc(state.posSearch)}" oninput="state.posSearch=this.value;renderMain()" />
+                  <select class="input" style="width:auto;" onchange="state.posCat=this.value;renderMain()">
+                    <option value="ALL" ${state.posCat==="ALL"?"selected":""}>Semua Kategori</option>
+                    ${PRODUCT_CATEGORIES.map(c=>`<option ${state.posCat===c?"selected":""}>${c}</option>`).join("")}
+                  </select>
+                </div>
+                <div class="grid-2" style="gap:8px;">
+                  ${filtered.map(p => {
+                    const inC = state.posCart.find(c => c.id_produk === p.id);
+                    return `<button type="button" class="pos-item-btn ${inC?"in-cart":""}" onclick="addPosItem(${p.id})">
+                      <div style="display:flex;justify-content:space-between;width:100%;gap:6px;">
+                        <strong style="font-size:0.82rem;">${esc(p.nama)}</strong>
+                        ${inC ? `<span class="nav-badge">${inC.qty}x</span>` : ""}
+                      </div>
+                      <div style="display:flex;justify-content:space-between;width:100%;font-size:0.72rem;color:var(--muted);">
+                        <span>${esc(p.kategori)}</span>
+                        <span class="mono" style="font-weight:800;color:var(--accent-ink);">${rp(p.harga)}</span>
+                      </div>
+                    </button>`;
+                  }).join("")}
+                </div>
+              </div>
+
+              <div class="card" style="margin:0;position:sticky;top:76px;">
+                <div class="card-title"><span>Ringkasan Nota</span><button class="btn btn-sm" onclick="state.posCart=[];renderMain()">Kosongkan</button></div>
+                ${!state.posCart.length ? `<p class="page-desc" style="padding:14px 0;">Ketuk menu di samping untuk menambahkan item.</p>` : `
+                  <div style="max-height:220px;overflow-y:auto;margin-bottom:10px;">
+                    ${state.posCart.map(c => {
+                      const p = getProd(c.id_produk);
+                      return `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--border);font-size:0.78rem;">
+                        <div><strong>${esc(p.nama)}</strong><div class="mono" style="font-size:0.69rem;color:var(--muted);">${rp(p.harga)} &times; ${c.qty}</div></div>
+                        <div style="display:flex;gap:4px;">
+                          <button type="button" class="btn btn-sm" style="padding:2px 8px;" onclick="updPosItem(${p.id},-1)">-</button>
+                          <button type="button" class="btn btn-sm" style="padding:2px 8px;" onclick="updPosItem(${p.id},1)">+</button>
+                        </div>
+                      </div>`;
+                    }).join("")}
+                  </div>
+                `}
+                <div class="field"><label>Tanggal</label><input id="posTgl" type="date" class="input" value="2026-12-21" /></div>
+                <div class="field"><label>Kanal Penjualan</label><select id="posKanal" class="input">${INCOME_CHANNELS.map(c=>`<option>${c}</option>`).join("")}</select></div>
+                <div class="field"><label>Metode Bayar</label><select id="posMet" class="input">${PAYMENT_METHODS.map(m=>`<option>${m}</option>`).join("")}</select></div>
+                <div class="field"><label>Keterangan</label><input id="posKet" class="input" placeholder="Mis. Pembeli langsung booth" /></div>
+                <div style="display:flex;justify-content:space-between;font-weight:800;font-size:1rem;margin:10px 0;">
+                  <span>Total</span><span class="mono">${rp(posTotal)}</span>
+                </div>
+                <button class="btn btn-cta" style="width:100%;" ${!state.posCart.length?"disabled":""} onclick="withBtnLoading(this,submitQuickPemasukan)">Simpan &amp; Cetak Nota</button>
+              </div>
+            </div>
+          `}
+        `;
+      }
+
+      if (state.page === "input_pengeluaran") {
+        return `
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Catat Pengeluaran Operasional <span class="anno">TABEL: pengeluaran</span></h1>
+              <p class="page-desc">Lampirkan nama/foto struk agar memudahkan pemeriksaan Owner.</p>
+            </div>
+          </div>
+          <div class="card" style="max-width:680px;">
+            <form onsubmit="event.preventDefault();withBtnLoading(this.querySelector('button[type=submit]'),submitQuickExpense)">
+              <div class="form-grid">
+                <div class="field"><label>Tanggal</label><input id="qeTgl" type="date" class="input" value="2026-12-21" required /></div>
+                <div class="field"><label>Kategori</label><select id="qeKat" class="input">${EXPENSE_CATEGORIES.map(c=>`<option>${c}</option>`).join("")}</select></div>
+                <div class="field"><label>Nominal (Rp)</label><input id="qeNom" type="number" min="500" class="input" required placeholder="Mis. 50000" /></div>
+                <div class="field"><label>Bukti Nota (file/foto)</label><input id="qeBukti" class="input" required placeholder="nota_lpg_2112.jpg" /></div>
+              </div>
+              <div class="field"><label>Keterangan</label><input id="qeKet" class="input" required placeholder="Rincian belanja operasional..." /></div>
+              <button type="submit" class="btn btn-cta">Simpan Pengeluaran</button>
+            </form>
+          </div>
+        `;
+      }
+
+      if (state.page === "riwayat") {
+        const combined = [
+          ...DB.PEMASUKAN.map(x => ({ tipe: "Masuk", id: x.id, kode: x.kode, tanggal: x.tanggal, label: x.kanal, ket: x.keterangan, nominal: x.nominal, status: x.status_validasi })),
+          ...DB.PENGELUARAN.map(x => ({ tipe: "Keluar", id: x.id, kode: x.kode, tanggal: x.tanggal, label: x.kategori, ket: x.ket, nominal: x.nominal, status: x.status_validasi }))
+        ].filter(x => state.riwayatType === "ALL" || x.tipe === state.riwayatType).sort((a,b) => b.tanggal.localeCompare(a.tanggal));
+        return `
+          <div class="page-head"><div><h1 class="page-title">Riwayat Transaksi</h1><p class="page-desc">Gabungan pencatatan uang masuk &amp; uang keluar terbaru.</p></div></div>
+          <div class="tabs">
+            <button class="tab ${state.riwayatType==="ALL"?"active":""}" onclick="state.riwayatType='ALL';renderMain()">Semua</button>
+            <button class="tab ${state.riwayatType==="Masuk"?"active":""}" onclick="state.riwayatType='Masuk';renderMain()">Uang Masuk</button>
+            <button class="tab ${state.riwayatType==="Keluar"?"active":""}" onclick="state.riwayatType='Keluar';renderMain()">Uang Keluar</button>
+          </div>
+          <div class="card">
+            <div class="desktop-table-wrap"><table><thead><tr><th>Kode</th><th>Tipe</th><th>Tanggal</th><th>Kanal/Kategori</th><th>Keterangan</th><th class="text-right">Nominal</th><th>Status</th></tr></thead><tbody>
+              ${combined.map(r => `<tr>
+                <td class="mono">${r.kode}</td>
+                <td>${r.tipe==="Masuk"?'<span class="badge b-ok">+ Masuk</span>':'<span class="badge b-warn">&minus; Keluar</span>'}</td>
+                <td class="mono">${r.tanggal}</td>
+                <td>${esc(r.label)}</td>
+                <td>${esc(r.ket)}</td>
+                <td class="mono text-right"><strong>${rp(r.nominal)}</strong></td>
+                <td>${badge(r.status)}</td>
+              </tr>`).join("")}
+            </tbody></table></div>
+            <div class="mobile-cards">
+              ${combined.map(r => `<div class="m-card">
+                <div class="m-card-row"><strong class="mono">${r.kode}</strong>${r.tipe==="Masuk"?'<span class="badge b-ok">+ Masuk</span>':'<span class="badge b-warn">&minus; Keluar</span>'}</div>
+                <div class="m-card-row"><span>${esc(r.label)} &bull; ${r.tanggal}</span><strong class="mono">${rp(r.nominal)}</strong></div>
+                <div style="font-size:0.74rem;color:var(--muted);">${esc(r.ket)} &bull; ${r.status}</div>
+              </div>`).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.page === "daftar_menu") {
+        return `
+          <div class="page-head"><div><h1 class="page-title">Referensi Harga Menu Doyami (21 Produk)</h1><p class="page-desc">Daftar cepat harga jual &amp; komposisi untuk menjawab pertanyaan pelanggan saat bazar.</p></div></div>
+          <div class="card"><div class="desktop-table-wrap"><table><thead><tr><th>Nama Produk</th><th>Kategori</th><th>Kemasan</th><th class="text-right">Harga</th><th>Komposisi Ringkas</th></tr></thead><tbody>
+            ${DB.PRODUK.filter(p=>p.status_aktif).map(p => `<tr><td><strong>${esc(p.nama)}</strong></td><td>${esc(p.kategori)}</td><td class="mono">${esc(p.kemasan)}</td><td class="mono text-right"><strong>${rp(p.harga)}</strong></td><td style="font-size:0.73rem;color:var(--muted);">${esc(p.komposisi)}</td></tr>`).join("")}
+          </tbody></table></div>
+          <div class="mobile-cards">${DB.PRODUK.filter(p=>p.status_aktif).map(p => `<div class="m-card"><div class="m-card-row"><strong>${esc(p.nama)}</strong><strong class="mono">${rp(p.harga)}</strong></div><div style="font-size:0.73rem;color:var(--muted);">${esc(p.kategori)} &bull; ${esc(p.kemasan)}</div></div>`).join("")}</div></div>
+        `;
+      }
+
+      // RINGKASAN ADMIN
+      const incToday = filterByPeriod(DB.PEMASUKAN, "Harian");
+      const outToday = filterByPeriod(DB.PENGELUARAN, "Harian");
+      const sumAll = calcCashSummary(filterByPeriod(DB.PEMASUKAN, "Bulanan"), filterByPeriod(DB.PENGELUARAN, "Bulanan"));
+      return `
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Ringkasan Admin Operasional <span class="anno">OPERATOR PENCATAT</span></h1>
+            <p class="page-desc">Halo, <strong>${esc(state.currentUser?.nama || "Admin")}</strong>. Catat uang masuk &amp; uang keluar dengan cepat tanpa perlu rekap Excel manual.</p>
+          </div>
+        </div>
+        <div class="grid-4" style="margin-bottom:14px;">
+          <div class="kpi"><div class="kpi-label">Pemasukan Hari Ini</div><div class="kpi-val">${rp(incToday.reduce((s,x)=>s+x.nominal,0))}</div><div class="kpi-sub">${incToday.length} transaksi</div></div>
+          <div class="kpi cta"><div class="kpi-label">Pengeluaran Hari Ini</div><div class="kpi-val">${rp(outToday.reduce((s,x)=>s+x.nominal,0))}</div><div class="kpi-sub">${outToday.length} catatan</div></div>
+          <div class="kpi"><div class="kpi-label">Total Menu Aktif</div><div class="kpi-val">${DB.PRODUK.filter(p=>p.status_aktif).length}</div><div class="kpi-sub">5 kategori Doyami</div></div>
+          <div class="kpi cta"><div class="kpi-label">Menunggu Cek Owner</div><div class="kpi-val">${sumAll.unverified}</div><div class="kpi-sub">Catatan terbaru</div></div>
+        </div>
+        <div class="grid-3">
+          <button class="card" style="text-align:left;cursor:pointer;" onclick="navigate('input_pemasukan')"><strong>+ Catat Pemasukan Cepat</strong><div class="page-desc">Mode pilih menu POS bazar atau nominal langsung.</div></button>
+          <button class="card" style="text-align:left;cursor:pointer;" onclick="navigate('input_pengeluaran')"><strong>+ Catat Pengeluaran</strong><div class="page-desc">6 kategori operasional + bukti nota.</div></button>
+          <button class="card" style="text-align:left;cursor:pointer;" onclick="navigate('daftar_menu')"><strong>Daftar Harga Menu</strong><div class="page-desc">21 produk lengkap &amp; komposisi asli.</div></button>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       8. HALAMAN ETALASE PUBLIK DOYAMI (TANPA CHECKOUT/STOK/HPP — WA LANGSUNG)
+       ========================================================================= */
+    function renderEtalase() {
+      const list = DB.PRODUK.filter(p => {
+        const okC = state.catalogCat === "ALL" || p.kategori === state.catalogCat;
+        const okS = !state.catalogSearch || p.nama.toLowerCase().includes(state.catalogSearch.toLowerCase()) || p.komposisi.toLowerCase().includes(state.catalogSearch.toLowerCase());
+        return p.status_aktif && okC && okS;
+      });
+      return `
+        <div class="hero">
+          <div style="flex:1;min-width:240px;">
+            <span class="badge b-warn" style="margin-bottom:8px;">Program 100.000 Sultan Muda Sumsel &bull; Binaan TP PKK Jakabaring</span>
+            <h1 style="font-size:1.5rem;font-weight:800;letter-spacing:-0.02em;">Doyami &mdash; &ldquo;${esc(DOYAMI_PROFILE.tagline)}&rdquo;</h1>
+            <p style="font-size:0.84rem;opacity:0.9;margin-top:4px;max-width:650px;">Pangan inovatif sehat berbahan dasar daun kelor &amp; rempah nusantara dari Palembang. Tanpa pengawet, bernutrisi, memberdayakan ibu rumah tangga Kec. Jakabaring.</p>
+            <div class="hero-stats">
+              <span class="hero-pill">21 Produk Asli</span>
+              <span class="hero-pill">Mie Kelor 137 Kalori</span>
+              <span class="hero-pill">Halal Indonesia &amp; SNI</span>
+              <span class="hero-pill">IG ${esc(DOYAMI_PROFILE.ig)}</span>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;flex-shrink:0;">
+            <a class="btn btn-cta" href="https://wa.me/62${DOYAMI_PROFILE.wa.slice(1)}?text=${encodeURIComponent('Halo Doyami, saya ingin memesan produk Mie Kelor / Pempek Krispy / Wedang.')}" target="_blank" rel="noopener">Pesan via WhatsApp</a>
+            <button class="btn btn-sm" style="background:rgba(24,36,21,0.28);color:var(--header-text);" onclick="navigate('tentang')">Profil &amp; Lokasi Usaha</button>
+          </div>
+        </div>
+
+        <div class="card" style="padding:10px;">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <input id="catalogSearchInput" class="input" style="flex:1;min-width:170px;" placeholder="Cari Mie Kelor, Pempek Krispy, Wedang, Keripik..." value="${esc(state.catalogSearch)}" oninput="state.catalogSearch=this.value;renderMain()" />
+            <select class="input" style="width:auto;min-width:190px;" onchange="state.catalogCat=this.value;renderMain()">
+              <option value="ALL" ${state.catalogCat==="ALL"?"selected":""}>Semua Kategori (21)</option>
+              ${PRODUCT_CATEGORIES.map(c => `<option value="${c}" ${state.catalogCat===c?"selected":""}>${c}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab ${state.catalogCat==="ALL"?"active":""}" onclick="state.catalogCat='ALL';renderMain()">Semua</button>
+          ${PRODUCT_CATEGORIES.map(c => `<button class="tab ${state.catalogCat===c?"active":""}" onclick="state.catalogCat='${c}';renderMain()">${c}</button>`).join("")}
+        </div>
+
+        ${!list.length ? `<div class="state-box"><h3>Menu Tidak Ditemukan</h3><p class="page-desc">Coba kata kunci lain atau tampilkan semua kategori.</p><button class="btn btn-hi btn-sm" onclick="state.catalogSearch='';state.catalogCat='ALL';renderMain()">Reset Filter</button></div>` : `
+          <div class="grid-3">
+            ${list.map(p => `
+              <div class="prod-card">
+                <div class="prod-art">
+                  <div class="prod-art-badge">${(p.label||[]).slice(0,2).map(l=>`<span class="badge ${l.includes('Festival')?'b-warn':'b-ok'}">${esc(l)}</span>`).join("")}</div>
+                  ${categoryArtSVG(p.kategori)}
+                  <span class="prod-art-weight">${esc(p.kemasan)}</span>
+                </div>
+                <div class="prod-body">
+                  <span class="mono" style="font-size:0.65rem;color:var(--muted);">${esc(p.kategori)}</span>
+                  <div style="font-weight:800;font-size:0.95rem;">${esc(p.nama)}</div>
+                  <div class="prod-comp">${esc(p.komposisi)}</div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:6px;">
+                    <span class="prod-price">${rp(p.harga)}</span>
+                    <button class="btn btn-cta btn-sm" onclick="openProductDetail(${p.id})">Detail &amp; Pesan</button>
+                  </div>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `}
+      `;
+    }
+
+    function openProductDetail(id) {
+      const p = getProd(id);
+      if (!p) return;
+      const waMsg = encodeURIComponent(`Halo UMKM Doyami, saya tertarik memesan *${p.nama}* (${p.kemasan} - ${rp(p.harga)}). Apakah tersedia?`);
+      openModal(`
+        <div class="modal-head"><strong>${esc(p.nama)}</strong><button class="btn btn-sm" onclick="closeModal()">Tutup</button></div>
+        <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--r-sm);padding:16px;text-align:center;margin-bottom:12px;">
+          ${categoryArtSVG(p.kategori)}
+          <div style="margin-top:6px;display:flex;justify-content:center;gap:4px;flex-wrap:wrap;">${(p.label||[]).map(l=>`<span class="badge b-ok">${esc(l)}</span>`).join("")}</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span class="mono" style="font-size:0.78rem;color:var(--muted);">${esc(p.kategori)} &bull; ${esc(p.kemasan)}</span>
+          <span class="mono" style="font-size:1.2rem;font-weight:800;color:var(--accent-ink);">${rp(p.harga)}</span>
+        </div>
+        <div class="card" style="margin-bottom:10px;">
+          <div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;color:var(--muted);margin-bottom:3px;">Komposisi Asli</div>
+          <p style="font-size:0.84rem;">${esc(p.komposisi)}</p>
+        </div>
+        <div style="font-size:0.72rem;color:var(--muted);margin-bottom:12px;">Sumber harga/data: ${esc(p.sumber)}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn btn-cta" style="flex:1;" href="https://wa.me/62${DOYAMI_PROFILE.wa.slice(1)}?text=${waMsg}" target="_blank" rel="noopener">Pesan via WhatsApp (${DOYAMI_PROFILE.waDisplay})</a>
+          <button class="btn btn-sm" onclick="copyText('${p.nama} (${rp(p.harga)}) - WA ${DOYAMI_PROFILE.waDisplay}','Info produk')">Salin Info</button>
+        </div>
+      `);
+    }
+
+    function renderTentangDoyami(isOwnerView = false) {
+      return `
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">${isOwnerView ? "Profil Usaha & Riset Doyami" : "Tentang UMKM Doyami"}</h1>
+            <p class="page-desc">&ldquo;${esc(DOYAMI_PROFILE.tagline)}&rdquo; &bull; Berdiri ${esc(DOYAMI_PROFILE.berdiri)} di Jakabaring, Palembang.</p>
+          </div>
+          <button class="btn btn-hi btn-sm" onclick="copyText('${DOYAMI_PROFILE.waDisplay}','Nomor WhatsApp')">Salin WA: ${DOYAMI_PROFILE.waDisplay}</button>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Latar Belakang &amp; Dampak Sosial</div>
+            <p style="font-size:0.84rem;color:var(--muted);line-height:1.6;">${esc(DOYAMI_PROFILE.misiSosial)}</p>
+            <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:5px;">
+              <span class="badge b-ok">Berdiri Des 2023</span>
+              <span class="badge b-warn">Sultan Muda Sumsel</span>
+              <span class="badge b-info">KKI BI 2026</span>
+              <span class="badge b-info">SMEXPO Pertamina</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Kontak &amp; Lokasi Produksi</div>
+            <div style="font-size:0.82rem;line-height:1.85;">
+              <div><strong>Founder / Owner:</strong> ${esc(DOYAMI_PROFILE.owner)}</div>
+              <div><strong>Alamat Produksi:</strong> ${esc(DOYAMI_PROFILE.alamat)}</div>
+              <div><strong>WhatsApp Resmi:</strong> <span class="mono">${DOYAMI_PROFILE.waDisplay}</span></div>
+              <div><strong>Instagram:</strong> <span class="mono">${DOYAMI_PROFILE.ig}</span></div>
+              <div><strong>Email:</strong> <span class="mono">${DOYAMI_PROFILE.email}</span></div>
+              <div><strong>Jam Operasional:</strong> ${esc(DOYAMI_PROFILE.jamBuka)}</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Jejak Kegiatan, Kurasi &amp; Pembinaan</div>
+          <div class="timeline">
+            ${DOYAMI_PROFILE.milestones.map(m => `
+              <div class="tl-item">
+                <div class="mono" style="font-weight:800;color:var(--accent-ink);">${esc(m.tgl)}</div>
+                <div><strong>${esc(m.title)}</strong><div style="font-size:0.78rem;color:var(--muted);">${esc(m.desc)}</div></div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+        ${isOwnerView ? `
+          <div class="notice">
+            Catatan audit flyer untuk Ibu Novi &amp; tim: pada flyer cetak <em>Pempek Krispy Pandan</em> tertulis WA <code class="mono">0813-6783-4444</code>, berbeda satu pasang angka dengan banner &amp; flyer lain (<code class="mono">0813-7683-4444</code>). Di wireframe ini seluruh tombol diseragamkan ke <strong>0813-7683-4444</strong>.
+          </div>
+        ` : ""}
+      `;
+    }
+
+    /* =========================================================================
+       9. LOGIN & PROFIL PENGGUNA
+       ========================================================================= */
+    function renderAuth() {
+      return `
+        <div class="page-head"><div><h1 class="page-title">Masuk ke ProfiTrack <span class="anno">2 PERAN: OWNER &amp; ADMIN</span></h1><p class="page-desc">Akses khusus pengelola internal UMKM Doyami untuk pencatatan keuangan.</p></div></div>
+        <div class="grid-2">
+          <div class="card" style="background:var(--header-bg);color:var(--header-text);">
+            <h3>Akun Simulasi Cepat</h3>
+            <p style="font-size:0.8rem;opacity:0.88;margin:6px 0 12px;">Sesuai Batasan Masalah laporan Kelompok 1 (Owner &amp; Admin):</p>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button class="btn btn-cta btn-sm" onclick="quickFill('owner','owner123')">Owner (Novi)</button>
+              <button class="btn btn-hi btn-sm" onclick="quickFill('admin','admin123')">Admin (Aslam)</button>
+              <button class="btn btn-sm" style="background:rgba(24,36,21,0.3);color:var(--header-text);" onclick="quickFill('admin_bazar','bazar123')">Admin Bazar</button>
+            </div>
+            <p style="font-size:0.74rem;opacity:0.82;margin-top:14px;">Lupa password? Hubungi Owner (Novi Risdayanti) untuk reset manual dari menu Kelola Pengguna.</p>
+          </div>
+          <div class="card">
+            <form onsubmit="event.preventDefault();doLogin()">
+              <div class="field"><label>Username</label><input id="lUser" class="input" required placeholder="owner / admin" /></div>
+              <div class="field"><label>Password</label><input id="lPass" type="password" class="input" required placeholder="Masukkan password" /></div>
+              <button type="submit" class="btn btn-cta" style="width:100%;">Masuk</button>
+            </form>
+            <div style="margin-top:10px;text-align:center;">
+              <button class="btn btn-sm" onclick="switchRole('guest')">Lihat Katalog Menu Publik (Tanpa Login)</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    function quickFill(u, p) {
+      document.getElementById("lUser").value = u;
+      document.getElementById("lPass").value = p;
+    }
+    function doLogin() {
+      const u = document.getElementById("lUser").value.trim();
+      const p = document.getElementById("lPass").value;
+      const found = DB.PENGGUNA.find(x => x.username === u && x.password === p && x.status_aktif);
+      if (!found) return showToast("Username/password salah atau akun sedang nonaktif.");
+      state.currentUser = found;
+      showToast(`Selamat datang, ${found.nama}!`);
+      switchRole(found.peran);
+    }
+
+    function renderProfil() {
+      return `
+        <div class="page-head"><div><h1 class="page-title">Profil Saya &amp; Ganti Password</h1></div></div>
+        <div class="card" style="max-width:520px;">
+          <form onsubmit="event.preventDefault();showToast('Profil & password berhasil diperbarui.')">
+            <div class="field"><label>Nama Lengkap</label><input class="input" value="${esc(state.currentUser?.nama||"")}" required /></div>
+            <div class="field"><label>Username</label><input class="input" value="${esc(state.currentUser?.username||"")}" disabled /></div>
+            <div class="field"><label>No. Telepon</label><input class="input" value="${esc(state.currentUser?.telp||"")}" required /></div>
+            <div class="field"><label>Password Baru (opsional)</label><input type="password" class="input" placeholder="Kosongkan jika tidak diubah" /></div>
+            <button type="submit" class="btn btn-cta btn-sm">Simpan Perubahan</button>
+          </form>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       10. AKSI CRUD (PEMASUKAN, PENGELUARAN, PRODUK, PENGGUNA) & NOTA
+       ========================================================================= */
+    function addPosItem(id) {
+      const ex = state.posCart.find(c => c.id_produk === id);
+      if (ex) ex.qty++;
+      else state.posCart.push({ id_produk: id, qty: 1 });
+      renderMain();
+    }
+    function updPosItem(id, delta) {
+      const ex = state.posCart.find(c => c.id_produk === id);
+      if (!ex) return;
+      ex.qty += delta;
+      if (ex.qty <= 0) state.posCart = state.posCart.filter(c => c.id_produk !== id);
+      renderMain();
+    }
+    function submitQuickPemasukan() {
+      if (!state.posCart.length) return;
+      const items = state.posCart.map(c => ({ id_produk: c.id_produk, qty: c.qty, harga: getProd(c.id_produk).harga }));
+      const nominal = items.reduce((s, i) => s + i.qty * i.harga, 0);
+      const id = nextId(DB.PEMASUKAN);
+      const tgl = document.getElementById("posTgl").value || "2026-12-21";
+      const kode = `IN-${tgl.replaceAll("-","")}-${String(id).padStart(2,"0")}`;
+      DB.PEMASUKAN.push({
+        id, kode, tanggal: tgl,
+        kanal: document.getElementById("posKanal").value,
+        metode: document.getElementById("posMet").value,
+        id_pengguna: state.currentUser?.id || 2,
+        status_validasi: state.role === "owner" ? "Terverifikasi" : "Menunggu Cek",
+        keterangan: document.getElementById("posKet").value.trim() || "Penjualan via kasir cepat",
+        items, nominal
+      });
+      state.posCart = [];
+      showToast(`Pemasukan ${kode} (${rp(nominal)}) tersimpan!`);
+      render();
+      openNota(id);
+    }
+    function submitManualIncome() {
+      const id = nextId(DB.PEMASUKAN);
+      const tgl = document.getElementById("miTgl").value || "2026-12-21";
+      const kode = `IN-${tgl.replaceAll("-","")}-${String(id).padStart(2,"0")}`;
+      const nominal = Number(document.getElementById("miNom").value);
+      DB.PEMASUKAN.push({
+        id, kode, tanggal: tgl,
+        kanal: document.getElementById("miKanal").value,
+        metode: document.getElementById("miMet").value,
+        id_pengguna: state.currentUser?.id || 2,
+        status_validasi: state.role === "owner" ? "Terverifikasi" : "Menunggu Cek",
+        keterangan: document.getElementById("miKet").value.trim(),
+        items: [], nominal
+      });
+      showToast(`Pemasukan ${kode} (${rp(nominal)}) tersimpan!`);
+      navigate("riwayat");
+    }
+    function submitQuickExpense() {
+      const id = nextId(DB.PENGELUARAN);
+      const tgl = document.getElementById("qeTgl").value || "2026-12-21";
+      const kode = `OUT-${tgl.replaceAll("-","")}-${String(id).padStart(2,"0")}`;
+      const nominal = Number(document.getElementById("qeNom").value);
+      DB.PENGELUARAN.push({
+        id, kode, tanggal: tgl,
+        kategori: document.getElementById("qeKat").value,
+        nominal,
+        ket: document.getElementById("qeKet").value.trim(),
+        bukti: document.getElementById("qeBukti").value.trim(),
+        id_pengguna: state.currentUser?.id || 2,
+        status_validasi: state.role === "owner" ? "Terverifikasi" : "Menunggu Cek"
+      });
+      showToast(`Pengeluaran ${kode} (${rp(nominal)}) tersimpan!`);
+      navigate("riwayat");
+    }
+
+    function openAddIncomeModal() {
+      openModal(`
+        <div class="modal-head"><strong>Tambah Pemasukan (Owner)</strong><button class="btn btn-sm" onclick="closeModal()">Tutup</button></div>
+        <form onsubmit="event.preventDefault();saveOwnerIncome()">
+          <div class="form-grid">
+            <div class="field"><label>Tanggal</label><input id="owInTgl" type="date" class="input" value="2026-12-21" required /></div>
+            <div class="field"><label>Kanal</label><select id="owInKanal" class="input">${INCOME_CHANNELS.map(c=>`<option>${c}</option>`).join("")}</select></div>
+            <div class="field"><label>Metode</label><select id="owInMet" class="input">${PAYMENT_METHODS.map(m=>`<option>${m}</option>`).join("")}</select></div>
+            <div class="field"><label>Nominal (Rp)</label><input id="owInNom" type="number" min="500" class="input" required /></div>
+          </div>
+          <div class="field"><label>Keterangan</label><input id="owInKet" class="input" required placeholder="Mis. Orderan online / bazar" /></div>
+          <button type="submit" class="btn btn-cta" style="width:100%;">Simpan Pemasukan</button>
+        </form>
+      `);
+    }
+    function saveOwnerIncome() {
+      const id = nextId(DB.PEMASUKAN);
+      const tgl = document.getElementById("owInTgl").value;
+      const kode = `IN-${tgl.replaceAll("-","")}-${String(id).padStart(2,"0")}`;
+      DB.PEMASUKAN.push({
+        id, kode, tanggal: tgl, kanal: document.getElementById("owInKanal").value,
+        metode: document.getElementById("owInMet").value, id_pengguna: 1,
+        status_validasi: "Terverifikasi", keterangan: document.getElementById("owInKet").value.trim(),
+        items: [], nominal: Number(document.getElementById("owInNom").value)
+      });
+      closeModal(); showToast(`Pemasukan ${kode} ditambahkan.`); render();
+    }
+
+    function openAddExpenseModal() {
+      openModal(`
+        <div class="modal-head"><strong>Tambah Pengeluaran Operasional (Owner)</strong><button class="btn btn-sm" onclick="closeModal()">Tutup</button></div>
+        <form onsubmit="event.preventDefault();saveOwnerExpense()">
+          <div class="form-grid">
+            <div class="field"><label>Tanggal</label><input id="owOutTgl" type="date" class="input" value="2026-12-21" required /></div>
+            <div class="field"><label>Kategori</label><select id="owOutKat" class="input">${EXPENSE_CATEGORIES.map(c=>`<option>${c}</option>`).join("")}</select></div>
+            <div class="field"><label>Nominal (Rp)</label><input id="owOutNom" type="number" min="500" class="input" required /></div>
+            <div class="field"><label>Bukti Nota</label><input id="owOutBukti" class="input" required placeholder="struk.jpg" /></div>
+          </div>
+          <div class="field"><label>Keterangan</label><input id="owOutKet" class="input" required /></div>
+          <button type="submit" class="btn btn-cta" style="width:100%;">Simpan Pengeluaran</button>
+        </form>
+      `);
+    }
+    function saveOwnerExpense() {
+      const id = nextId(DB.PENGELUARAN);
+      const tgl = document.getElementById("owOutTgl").value;
+      const kode = `OUT-${tgl.replaceAll("-","")}-${String(id).padStart(2,"0")}`;
+      DB.PENGELUARAN.push({
+        id, kode, tanggal: tgl, kategori: document.getElementById("owOutKat").value,
+        nominal: Number(document.getElementById("owOutNom").value),
+        ket: document.getElementById("owOutKet").value.trim(),
+        bukti: document.getElementById("owOutBukti").value.trim(),
+        id_pengguna: 1, status_validasi: "Terverifikasi"
+      });
+      closeModal(); showToast(`Pengeluaran ${kode} ditambahkan.`); render();
+    }
+
+    function verifyTr(type, id) {
+      const arr = type === "in" ? DB.PEMASUKAN : DB.PENGELUARAN;
+      const item = arr.find(x => x.id === id);
+      if (item) { item.status_validasi = "Terverifikasi"; showToast(`${item.kode} ditandai Terverifikasi.`); render(); }
+    }
+
+    function openNota(id) {
+      const tr = DB.PEMASUKAN.find(x => x.id === id);
+      if (!tr) return;
+      openModal(`
+        <div class="modal-head">
+          <div><strong class="mono">Nota ${tr.kode}</strong><div class="mono" style="font-size:0.68rem;color:var(--muted);">UMKM Doyami &bull; ${tr.kanal} &bull; ${tr.tanggal}</div></div>
+          <button class="btn btn-sm no-print" onclick="closeModal()">Tutup</button>
+        </div>
+        ${tr.items && tr.items.length ? `
+          <div class="desktop-table-wrap" style="display:block;margin-bottom:10px;">
+            <table><thead><tr><th>Produk</th><th class="text-center">Qty</th><th class="text-right">Harga</th><th class="text-right">Subtotal</th></tr></thead><tbody>
+              ${tr.items.map(i => `<tr><td>${esc(getProd(i.id_produk)?.nama||"Menu")}</td><td class="mono text-center">${i.qty}</td><td class="mono text-right">${rp(i.harga)}</td><td class="mono text-right">${rp(i.qty*i.harga)}</td></tr>`).join("")}
+            </tbody></table>
+          </div>
+        ` : `<div class="card">${esc(tr.keterangan)}</div>`}
+        <div style="display:flex;justify-content:space-between;font-weight:800;font-size:1rem;">
+          <span>Total (${esc(tr.metode)})</span><span class="mono">${rp(tr.nominal)}</span>
+        </div>
+        <div style="font-size:0.74rem;color:var(--muted);margin-top:6px;">WA Resmi: ${DOYAMI_PROFILE.waDisplay} &bull; IG: ${DOYAMI_PROFILE.ig}</div>
+        <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:14px;" class="no-print">
+          <button class="btn btn-hi btn-sm" onclick="window.print()">Cetak Nota (A5 / Thermal)</button>
+        </div>
+      `);
+    }
+
+    function openProductFormModal(id) {
+      const p = id ? getProd(id) : null;
+      openModal(`
+        <div class="modal-head"><strong>${p?"Edit Menu Doyami":"Tambah Menu Baru"}</strong><button class="btn btn-sm" onclick="closeModal()">Tutup</button></div>
+        <form onsubmit="event.preventDefault();saveProductForm(${id||0})">
+          <div class="form-grid">
+            <div class="field"><label>Nama Produk</label><input id="pfNama" class="input" required value="${esc(p?.nama||"")}" /></div>
+            <div class="field"><label>Kategori</label><select id="pfKat" class="input">${PRODUCT_CATEGORIES.map(c=>`<option ${p?.kategori===c?"selected":""}>${c}</option>`).join("")}</select></div>
+            <div class="field"><label>Harga Jual (Rp)</label><input id="pfHarga" type="number" min="1000" class="input" required value="${p?.harga||20000}" /></div>
+            <div class="field"><label>Kemasan / Berat</label><input id="pfKem" class="input" required value="${esc(p?.kemasan||"Pouch 65g")}" /></div>
+          </div>
+          <div class="field"><label>Komposisi</label><textarea id="pfKomp" class="input" rows="2" required>${esc(p?.komposisi||"")}</textarea></div>
+          <div class="field"><label>Label/Sertifikasi (pisahkan koma)</label><input id="pfLab" class="input" value="${esc((p?.label||["Halal"]).join(", "))}" /></div>
+          <button type="submit" class="btn btn-cta" style="width:100%;">Simpan Menu</button>
+        </form>
+      `);
+    }
+    function saveProductForm(id) {
+      const data = {
+        nama: document.getElementById("pfNama").value.trim(),
+        kategori: document.getElementById("pfKat").value,
+        harga: Number(document.getElementById("pfHarga").value),
+        kemasan: document.getElementById("pfKem").value.trim(),
+        komposisi: document.getElementById("pfKomp").value.trim(),
+        label: document.getElementById("pfLab").value.split(",").map(s=>s.trim()).filter(Boolean)
+      };
+      if (id) {
+        Object.assign(getProd(id), data);
+        showToast("Menu diperbarui.");
+      } else {
+        DB.PRODUK.push({ id: nextId(DB.PRODUK), ...data, sumber: "Input Owner ProfiTrack", status_aktif: true });
+        showToast("Menu baru ditambahkan ke Katalog & POS.");
+      }
+      closeModal(); render();
+    }
+    function toggleProductActive(id) {
+      const p = getProd(id);
+      if (!p) return;
+      p.status_aktif = !p.status_aktif;
+      showToast(`${p.nama} kini ${p.status_aktif?"Aktif":"Nonaktif"}.`);
+      render();
+    }
+
+    function openAddUserModal() {
+      openModal(`
+        <div class="modal-head"><strong>Tambah Akun Admin Baru</strong><button class="btn btn-sm" onclick="closeModal()">Tutup</button></div>
+        <form onsubmit="event.preventDefault();saveUser()">
+          <div class="field"><label>Nama Lengkap</label><input id="uNama" class="input" required /></div>
+          <div class="field"><label>Username</label><input id="uUser" class="input" required /></div>
+          <div class="field"><label>No. Telepon</label><input id="uTelp" class="input" required /></div>
+          <div class="field"><label>Password Awal</label><input id="uPass" type="password" class="input" required /></div>
+          <button type="submit" class="btn btn-cta" style="width:100%;">Simpan Akun Admin</button>
+        </form>
+      `);
+    }
+    function saveUser() {
+      const u = document.getElementById("uUser").value.trim();
+      if (DB.PENGGUNA.some(x => x.username === u)) return showToast("Username sudah digunakan.");
+      DB.PENGGUNA.push({ id: nextId(DB.PENGGUNA), nama: document.getElementById("uNama").value.trim(), username: u, password: document.getElementById("uPass").value, peran: "admin", telp: document.getElementById("uTelp").value.trim(), status_aktif: true });
+      closeModal(); showToast(`Akun Admin '${u}' ditambahkan.`); render();
+    }
+    function toggleUserActive(id) {
+      const u = getUser(id);
+      if (!u) return;
+      u.status_aktif = !u.status_aktif;
+      showToast(`Akun ${u.username} kini ${u.status_aktif?"Aktif":"Nonaktif"}.`);
+      render();
+    }
+
+    /* =========================================================================
+       11. EKSPOR CSV, DRAFT .SQL (CASH BASIS + 21 PRODUK ASLI), & SPEC MODAL
+       ========================================================================= */
+    function exportCSV() {
+      const inc = filterByPeriod(DB.PEMASUKAN, state.reportPeriod, state.reportFrom, state.reportTo);
+      const out = filterByPeriod(DB.PENGELUARAN, state.reportPeriod, state.reportFrom, state.reportTo);
+      const sum = calcCashSummary(inc, out);
+      let csv = `Laporan Laba Usaha ProfiTrack (Cash Basis) - UMKM Doyami\nPeriode,${state.reportPeriod}\nTotal Pemasukan,${sum.totalMasuk}\nTotal Pengeluaran,${sum.totalKeluar}\nLaba Usaha Bersih,${sum.laba}\nMargin (%),${sum.margin}\n\nRINCIAN PEMASUKAN\nKode,Tanggal,Kanal,Metode,Keterangan,Nominal\n`;
+      inc.forEach(x => { csv += `${x.kode},${x.tanggal},"${x.kanal}",${x.metode},"${x.keterangan.replaceAll('"','""')}",${x.nominal}\n`; });
+      csv += `\nRINCIAN PENGELUARAN\nKode,Tanggal,Kategori,Keterangan,Bukti,Nominal\n`;
+      out.forEach(x => { csv += `${x.kode},${x.tanggal},"${x.kategori}","${x.ket.replaceAll('"','""')}",${x.bukti},${x.nominal}\n`; });
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = `ProfiTrack_Doyami_${state.reportPeriod}.csv`;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      showToast("CSV laporan berhasil diunduh.");
+    }
+
+    function downloadSQL() {
+      const prodInserts = DB.PRODUK.map(p =>
+        `  ('${p.nama.replaceAll("'","''")}', '${p.kategori}', ${p.harga}, '${p.kemasan}', '${p.komposisi.replaceAll("'","''")}', '${(p.label||[]).join(", ")}', 1)`
+      ).join(",\n");
+      const sql = `-- Skema MySQL Siap Pakai: ProfiTrack (UMKM Doyami) — Cash Basis Sesuai Laporan Kelompok 1 (3 MIB Polsri)
+CREATE DATABASE IF NOT EXISTS profitrack_doyami CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE profitrack_doyami;
+
+CREATE TABLE pengguna (
+  id_pengguna INT AUTO_INCREMENT PRIMARY KEY,
+  nama VARCHAR(100) NOT NULL,
+  username VARCHAR(50) UNIQUE NOT NULL,
+  password VARCHAR(255) NOT NULL,
+  peran ENUM('owner','admin') NOT NULL DEFAULT 'admin',
+  no_telepon VARCHAR(25),
+  status_aktif TINYINT(1) NOT NULL DEFAULT 1,
+  dibuat_pada DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE produk (
+  id_produk INT AUTO_INCREMENT PRIMARY KEY,
+  nama_produk VARCHAR(120) NOT NULL,
+  kategori VARCHAR(60) NOT NULL,
+  harga_jual INT NOT NULL,
+  kemasan VARCHAR(50),
+  komposisi TEXT,
+  label_info VARCHAR(120),
+  status_aktif TINYINT(1) NOT NULL DEFAULT 1
+);
+
+CREATE TABLE pemasukan (
+  id_pemasukan INT AUTO_INCREMENT PRIMARY KEY,
+  kode_transaksi VARCHAR(30) UNIQUE NOT NULL,
+  id_pengguna INT NOT NULL,
+  tanggal DATE NOT NULL,
+  kanal ENUM('Penjualan Langsung','Pesanan','Reseller','Online') NOT NULL,
+  metode_bayar ENUM('Tunai','QRIS','Transfer') NOT NULL DEFAULT 'Tunai',
+  keterangan VARCHAR(255),
+  nominal_total INT NOT NULL,
+  status_validasi ENUM('Menunggu Cek','Terverifikasi') NOT NULL DEFAULT 'Menunggu Cek',
+  FOREIGN KEY (id_pengguna) REFERENCES pengguna(id_pengguna)
+);
+
+CREATE TABLE detail_pemasukan (
+  id_detail INT AUTO_INCREMENT PRIMARY KEY,
+  id_pemasukan INT NOT NULL,
+  id_produk INT NOT NULL,
+  qty INT NOT NULL,
+  harga_satuan INT NOT NULL,
+  subtotal INT NOT NULL,
+  FOREIGN KEY (id_pemasukan) REFERENCES pemasukan(id_pemasukan) ON DELETE CASCADE,
+  FOREIGN KEY (id_produk) REFERENCES produk(id_produk)
+);
+
+CREATE TABLE pengeluaran (
+  id_pengeluaran INT AUTO_INCREMENT PRIMARY KEY,
+  kode_transaksi VARCHAR(30) UNIQUE NOT NULL,
+  id_pengguna INT NOT NULL,
+  tanggal DATE NOT NULL,
+  kategori ENUM('Bahan Baku','Kemasan','Gas','Listrik','Gaji','Operasional Lainnya') NOT NULL,
+  keterangan VARCHAR(255) NOT NULL,
+  bukti_nota VARCHAR(255),
+  nominal INT NOT NULL,
+  status_validasi ENUM('Menunggu Cek','Terverifikasi') NOT NULL DEFAULT 'Menunggu Cek',
+  FOREIGN KEY (id_pengguna) REFERENCES pengguna(id_pengguna)
+);
+
+-- Seed 21 Produk Asli UMKM Doyami Palembang (KKI BI 2026, SMEXPO Pertamina, Flyer Festival Rempah)
+INSERT INTO produk (nama_produk, kategori, harga_jual, kemasan, komposisi, label_info, status_aktif) VALUES
+${prodInserts};
+`;
+      const blob = new Blob([sql], { type: "text/sql;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = "profitrack_doyami_cashbasis.sql";
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      showToast("Skema profitrack_doyami_cashbasis.sql (beserta 21 menu asli) diunduh.");
+    }
+
+    function openSpecModal() {
+      openModal(`
+        <div class="modal-head"><strong>Spec v4, Sinkronisasi Laporan &amp; Palet</strong><button class="btn btn-sm" onclick="closeModal()">Tutup</button></div>
+        <div class="card">
+          <div class="card-title">Penyesuaian dengan Laporan Baru (Kelompok 1, 3 MIB Polsri)</div>
+          <div style="font-size:0.79rem;line-height:1.58;color:var(--muted);">
+            <div>&bull; <strong>Model Keuangan:</strong> <em>Cash Basis</em> murni (<code class="mono">Laba = Pemasukan &minus; Pengeluaran</code>) — tanpa HPP per resep &amp; tanpa stok bahan baku otomatis sesuai Batasan Masalah 1.3.</div>
+            <div>&bull; <strong>Hak Akses:</strong> 2 peran inti (<strong>Owner</strong> &amp; <strong>Admin</strong>) + halaman <strong>Etalase Menu Publik</strong> read-only (pesan via WA langsung).</div>
+            <div>&bull; <strong>Kategori Resmi:</strong> 4 kanal pemasukan (Langsung, Pesanan, Reseller, Online) &amp; 6 kategori pengeluaran (Bahan Baku, Kemasan, Gas, Listrik, Gaji, Operasional Lainnya).</div>
+            <div>&bull; <strong>Catatan Konsistensi:</strong> Seragamkan ejaan <em>ProfiTrack</em> di seluruh Bab II (sebelumnya masih ada <em>ProfitTrack</em>) dan samakan WA flyer <em>Pempek Krispy Pandan</em> (<code class="mono">0813-7683-4444</code>).</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Sumber Riset Menu Doyami (21 Varian Asli)</div>
+          <p style="font-size:0.79rem;color:var(--muted);line-height:1.55;">
+            KKI Bank Indonesia 2026 (<em>karyakreatifindonesia.co.id/umkm/doyami</em>), SMEXPO Pertamina (<em>smexpo.pertamina.com/s/doyami</em>), Liputan RRI Palembang (19 Agt 2025), Banner Booth Jakabaring, Foto Kemasan SNI/137 Kalori, dan 3 Flyer Festival Rempah.
+          </p>
+          <div style="margin-top:8px;"><button class="btn btn-cta btn-sm" onclick="downloadSQL()">Unduh Skema MySQL + Seed 21 Produk (.sql)</button></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Palet v3/v4 — Kuning Kunyit (Tanpa Putih/Hitam Murni)</div>
+          <div class="swatch-grid">
+            <div class="swatch"><div style="height:34px;background:#182415;"></div><div class="mono" style="padding:5px;font-size:0.66rem;">#182415 Deep Moss</div></div>
+            <div class="swatch"><div style="height:34px;background:#243520;"></div><div class="mono" style="padding:5px;font-size:0.66rem;">#243520 Olive Slate</div></div>
+            <div class="swatch"><div style="height:34px;background:#E6B325;"></div><div class="mono" style="padding:5px;font-size:0.66rem;">#E6B325 Gold Turmeric</div></div>
+            <div class="swatch"><div style="height:34px;background:#DCE5D3;"></div><div class="mono" style="padding:5px;font-size:0.66rem;">#DCE5D3 Pistachio</div></div>
+            <div class="swatch"><div style="height:34px;background:#7AB34B;"></div><div class="mono" style="padding:5px;font-size:0.66rem;">#7AB34B Moringa</div></div>
+          </div>
+          <div class="swatch-grid" style="margin-top:8px;">
+            <div class="swatch"><div style="height:34px;background:#E4D8C1;"></div><div class="mono" style="padding:5px;font-size:0.66rem;">#E4D8C1 Warm Oat</div></div>
+            <div class="swatch"><div style="height:34px;background:#CFD5BF;"></div><div class="mono" style="padding:5px;font-size:0.66rem;">#CFD5BF Sage Clay</div></div>
+            <div class="swatch"><div style="height:34px;background:#D9A31A;"></div><div class="mono" style="padding:5px;font-size:0.66rem;">#D9A31A Warm Turmeric</div></div>
+            <div class="swatch"><div style="height:34px;background:#6E4D04;"></div><div class="mono" style="padding:5px;font-size:0.66rem;">#6E4D04 Dark Ochre</div></div>
+            <div class="swatch"><div style="height:34px;background:#3F6A28;"></div><div class="mono" style="padding:5px;font-size:0.66rem;">#3F6A28 Moringa Green</div></div>
+          </div>
+        </div>
+      `);
+    }
+
+    /* =========================================================================
+       12. RENDER UTAMA & INISIALISASI
+       ========================================================================= */
+    function renderMain() {
+      const root = document.getElementById("appRoot");
+      if (!root) return;
+
+      const activeEl = document.activeElement;
+      const focusId = (activeEl && ["catalogSearchInput", "prodSearchInput", "posSearchInput"].includes(activeEl.id)) ? activeEl.id : null;
+      const selStart = focusId ? activeEl.selectionStart : 0;
+
+      try {
+        const simHtml = renderSimState();
+        if (simHtml !== null) {
+          root.innerHTML = simHtml;
+          return;
+        }
+        if (state.role === "auth" || state.page === "auth") root.innerHTML = renderAuth();
+        else if (state.page === "profil") root.innerHTML = renderProfil();
+        else if (state.role === "owner") root.innerHTML = renderOwnerPage();
+        else if (state.role === "admin") root.innerHTML = renderAdminPage();
+        else {
+          if (state.page === "tentang") root.innerHTML = renderTentangDoyami(false);
+          else root.innerHTML = renderEtalase();
+        }
+
+        if (focusId) {
+          const inp = document.getElementById(focusId);
+          if (inp) { inp.focus(); inp.setSelectionRange(selStart, selStart); }
+        }
+      } catch (err) {
+        console.error("Gagal merender halaman:", err);
+        root.innerHTML = `<div class="state-box"><h3>Terjadi Kesalahan Tampilan</h3><p class="page-desc">${esc(err.message)}</p><button class="btn btn-cta btn-sm" onclick="switchRole('owner')">Muat Ulang Dashboard</button></div>`;
+      }
+    }
+
+    function render() {
+      renderNavs();
+      renderMain();
+    }
+
+    function initApp() {
+      try {
+        render();
+      } catch (err) {
+        console.error("Inisialisasi ProfiTrack v4 gagal:", err);
+      }
+      setTimeout(dismissSplash, 700);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
