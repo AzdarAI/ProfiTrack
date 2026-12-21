@@ -173,12 +173,12 @@ export function EtalasePublikView({
           </div>
         </div>
 
-        <div className="lg:col-span-5 relative min-h-[240px] lg:min-h-full">
+        <div className="lg:col-span-5 relative min-h-[240px] lg:min-h-full overflow-hidden">
           <img
             src={DOYAMI_ASSETS.productFlatlay}
             alt="Rangkaian produk asli UMKM Doyami: Mie Kelor, Pempek Krispy, Wedang Kelor, dan Wedang Jahe"
             referrerPolicy="no-referrer"
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.04]"
           />
         </div>
       </section>
@@ -252,13 +252,14 @@ export function EtalasePublikView({
         <div className="space-y-8">
           {withPhotoList.length > 0 && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {withPhotoList.map((p) => {
+              {withPhotoList.map((p, idx) => {
                 const inCartQty = cartQtyMap.get(p.id_produk) || 0;
                 const imgMeta = getProductImageMeta(p.foto_produk);
                 return (
                   <article
-                    key={p.id_produk}
-                    className="pt-surface rounded-2xl overflow-hidden flex flex-col"
+                    key={`${cat}-${p.id_produk}`}
+                    className="group pt-surface pt-card-lift pt-anim-card rounded-2xl overflow-hidden flex flex-col"
+                    style={{ animationDelay: `${Math.min(idx, 11) * 45}ms` }}
                   >
                     <div
                       className="relative h-56 overflow-hidden flex items-center justify-center cursor-pointer"
@@ -272,11 +273,12 @@ export function EtalasePublikView({
                         src={p.foto_produk}
                         alt={p.nama_produk}
                         kategori={p.kategori}
-                        className={`${imgMeta.className} transition-transform duration-300 hover:scale-[1.03]`}
+                        className={`${imgMeta.className} transition-transform duration-500 ease-out group-hover:scale-[1.06]`}
                       />
                       {inCartQty > 0 && (
                         <span
-                          className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md font-mono-tabular text-[11px] font-bold"
+                          key={inCartQty}
+                          className="pt-anim-pop absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md font-mono-tabular text-[11px] font-bold"
                           style={{
                             backgroundColor: 'var(--accent)',
                             color: 'var(--accent-text)',
@@ -364,12 +366,13 @@ export function EtalasePublikView({
                 </div>
               )}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {withoutPhotoList.map((p) => {
+                {withoutPhotoList.map((p, idx) => {
                   const inCartQty = cartQtyMap.get(p.id_produk) || 0;
                   return (
                     <article
-                      key={p.id_produk}
-                      className="pt-surface rounded-2xl overflow-hidden flex flex-col"
+                      key={`${cat}-${p.id_produk}`}
+                      className="group pt-surface pt-card-lift pt-anim-card rounded-2xl overflow-hidden flex flex-col"
+                      style={{ animationDelay: `${Math.min(idx, 12) * 35}ms` }}
                     >
                       <div
                         className="relative h-40 overflow-hidden flex items-center justify-center cursor-pointer"
@@ -383,11 +386,12 @@ export function EtalasePublikView({
                           src={p.foto_produk}
                           alt={p.nama_produk}
                           kategori={p.kategori}
-                          className="w-full h-full object-cover object-center"
+                          className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.06]"
                         />
                         {inCartQty > 0 && (
                           <span
-                            className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md font-mono-tabular text-[11px] font-bold"
+                            key={inCartQty}
+                            className="pt-anim-pop absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md font-mono-tabular text-[11px] font-bold"
                             style={{
                               backgroundColor: 'var(--accent)',
                               color: 'var(--accent-text)',
@@ -464,7 +468,7 @@ export function EtalasePublikView({
 
       {/* Floating Cart Summary Bar */}
       {totalCartItems > 0 && (
-        <div className="fixed bottom-4 right-4 left-4 sm:left-auto z-[120] flex justify-end no-print">
+        <div className="pt-anim-float-in fixed bottom-4 right-4 left-4 sm:left-auto z-[120] flex justify-end no-print">
           <button
             type="button"
             onClick={onOpenCart}
@@ -476,9 +480,13 @@ export function EtalasePublikView({
           >
             <span className="inline-flex items-center gap-2">
               <ShoppingCart className="w-4 h-4" />
-              <span>Keranjang ({totalCartItems})</span>
+              <span key={totalCartItems} className="pt-anim-pop inline-block">
+                Keranjang ({totalCartItems})
+              </span>
             </span>
-            <span className="font-mono-tabular">{formatRupiah(totalCartAmount)}</span>
+            <span key={totalCartAmount} className="pt-anim-fade font-mono-tabular">
+              {formatRupiah(totalCartAmount)}
+            </span>
           </button>
         </div>
       )}
@@ -671,7 +679,7 @@ export function CartDrawer({
         role="dialog"
         aria-modal="true"
         aria-label="Keranjang Pesanan Pembeli"
-        className="relative w-full max-w-md h-full pt-surface flex flex-col border-l"
+        className="pt-anim-drawer-right relative w-full max-w-md h-full pt-surface flex flex-col border-l"
         style={{ borderColor: 'var(--border-strong)', color: 'var(--text)' }}
       >
         <div className="pt-header px-5 h-16 flex items-center justify-between shrink-0">
@@ -1000,7 +1008,7 @@ export function TentangDoyamiView({
           {DOYAMI_PROFILE.milestones.map((m) => (
             <div
               key={`${m.tanggal}-${m.judul}`}
-              className="py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-2"
+              className="pt-row-hover py-3.5 px-2 -mx-2 rounded-lg grid grid-cols-1 sm:grid-cols-12 gap-2"
             >
               <div
                 className="sm:col-span-3 font-mono-tabular text-xs font-bold"
@@ -1023,17 +1031,18 @@ export function TentangDoyamiView({
       <div className="space-y-3">
         <h2 className="text-base font-extrabold">Dokumentasi Lapangan & Pameran</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {DOYAMI_GALLERY.map((photo) => (
+          {DOYAMI_GALLERY.map((photo, idx) => (
             <figure
               key={photo.id}
-              className="pt-surface rounded-2xl overflow-hidden flex flex-col"
+              className="group pt-surface pt-card-lift pt-anim-card rounded-2xl overflow-hidden flex flex-col"
+              style={{ animationDelay: `${idx * 60}ms` }}
             >
               <div className="h-48 overflow-hidden">
                 <img
                   src={photo.src}
                   alt={`${photo.judul} — ${photo.kegiatan}`}
                   referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover object-top"
+                  className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.06]"
                 />
               </div>
               <figcaption className="p-3.5">

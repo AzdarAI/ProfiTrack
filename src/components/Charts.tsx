@@ -79,6 +79,8 @@ export function MonthlyTrendChart({ data }: { data: MonthlyPoint[] }) {
 
         <path
           d={toPath(data.map((d) => d.masuk))}
+          pathLength={1}
+          className="pt-anim-line-draw"
           fill="none"
           stroke="var(--chart-in)"
           strokeWidth="2.8"
@@ -87,6 +89,9 @@ export function MonthlyTrendChart({ data }: { data: MonthlyPoint[] }) {
         />
         <path
           d={toPath(data.map((d) => d.keluar))}
+          pathLength={1}
+          className="pt-anim-line-draw"
+          style={{ animationDelay: '120ms' }}
           fill="none"
           stroke="var(--chart-out)"
           strokeWidth="2.4"
@@ -95,6 +100,9 @@ export function MonthlyTrendChart({ data }: { data: MonthlyPoint[] }) {
         />
         <path
           d={toPath(data.map((d) => d.laba))}
+          pathLength={1}
+          className="pt-anim-line-draw"
+          style={{ animationDelay: '240ms' }}
           fill="none"
           stroke="var(--chart-profit)"
           strokeWidth="2"
@@ -104,9 +112,30 @@ export function MonthlyTrendChart({ data }: { data: MonthlyPoint[] }) {
 
         {data.map((d, i) => (
           <g key={d.key}>
-            <circle cx={xPos(i)} cy={yPos(d.masuk)} r="4.5" fill="var(--chart-in)" />
-            <circle cx={xPos(i)} cy={yPos(d.keluar)} r="4" fill="var(--chart-out)" />
-            <circle cx={xPos(i)} cy={yPos(d.laba)} r="3.2" fill="var(--chart-profit)" />
+            <circle
+              cx={xPos(i)}
+              cy={yPos(d.masuk)}
+              r="4.5"
+              fill="var(--chart-in)"
+              className="pt-anim-fade"
+              style={{ animationDelay: `${260 + i * 100}ms` }}
+            />
+            <circle
+              cx={xPos(i)}
+              cy={yPos(d.keluar)}
+              r="4"
+              fill="var(--chart-out)"
+              className="pt-anim-fade"
+              style={{ animationDelay: `${320 + i * 100}ms` }}
+            />
+            <circle
+              cx={xPos(i)}
+              cy={yPos(d.laba)}
+              r="3.2"
+              fill="var(--chart-profit)"
+              className="pt-anim-fade"
+              style={{ animationDelay: `${380 + i * 100}ms` }}
+            />
             <text
               x={xPos(i)}
               y={H - 10}
@@ -181,8 +210,12 @@ export function TopProductsChart({ data }: { data: ProductRanking[] }) {
               style={{ backgroundColor: 'var(--bg)', border: '1px solid var(--border)' }}
             >
               <div
-                className="h-full rounded-full transition-all duration-300"
-                style={{ width: `${widthPct}%`, backgroundColor: color }}
+                className="pt-anim-bar-grow h-full rounded-full transition-all duration-500"
+                style={{
+                  width: `${widthPct}%`,
+                  backgroundColor: color,
+                  animationDelay: `${idx * 55}ms`,
+                }}
               />
             </div>
           </div>
@@ -208,10 +241,11 @@ export function ChannelChart({ data }: { data: ChannelBreakdown[] }) {
             style={{ backgroundColor: 'var(--bg)', border: '1px solid var(--border)' }}
           >
             <div
-              className="h-full rounded-full transition-all duration-300"
+              className="pt-anim-bar-grow h-full rounded-full transition-all duration-500"
               style={{
                 width: `${d.total > 0 ? Math.max(3, d.persen) : 0}%`,
                 backgroundColor: idx % 2 === 0 ? 'var(--chart-in)' : 'var(--chart-out)',
+                animationDelay: `${idx * 65}ms`,
               }}
             />
           </div>
@@ -237,7 +271,7 @@ export function ExpenseCategoryChart({ data }: { data: ExpenseBreakdown[] }) {
             style={{ backgroundColor: 'var(--bg)', border: '1px solid var(--border)' }}
           >
             <div
-              className="h-full rounded-full transition-all duration-300"
+              className="pt-anim-bar-grow h-full rounded-full transition-all duration-500"
               style={{
                 width: `${d.total > 0 ? Math.max(3, d.persen) : 0}%`,
                 backgroundColor:
@@ -246,6 +280,7 @@ export function ExpenseCategoryChart({ data }: { data: ExpenseBreakdown[] }) {
                     : idx === 1
                       ? 'var(--chart-in)'
                       : 'var(--chart-alt)',
+                animationDelay: `${idx * 55}ms`,
               }}
             />
           </div>

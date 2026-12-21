@@ -126,11 +126,11 @@ export function OwnerDashboard({
 
       {/* 4 KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="pt-surface rounded-2xl p-5">
+        <div className="pt-surface pt-card-lift pt-anim-card rounded-2xl p-5" style={{ animationDelay: '40ms' }}>
           <div className="text-xs font-semibold" style={{ color: 'var(--muted)' }}>
             Total Pemasukan ({period})
           </div>
-          <div className="font-mono-tabular text-2xl font-extrabold mt-2 tracking-tight">
+          <div key={`${period}-in-${summary.totalMasuk}`} className="pt-anim-fade font-mono-tabular text-2xl font-extrabold mt-2 tracking-tight">
             {formatRupiah(summary.totalMasuk)}
           </div>
           <div className="text-xs mt-1.5 font-mono-tabular" style={{ color: 'var(--muted)' }}>
@@ -138,11 +138,11 @@ export function OwnerDashboard({
           </div>
         </div>
 
-        <div className="pt-surface rounded-2xl p-5">
+        <div className="pt-surface pt-card-lift pt-anim-card rounded-2xl p-5" style={{ animationDelay: '95ms' }}>
           <div className="text-xs font-semibold" style={{ color: 'var(--muted)' }}>
             Total Pengeluaran ({period})
           </div>
-          <div className="font-mono-tabular text-2xl font-extrabold mt-2 tracking-tight">
+          <div key={`${period}-out-${summary.totalKeluar}`} className="pt-anim-fade font-mono-tabular text-2xl font-extrabold mt-2 tracking-tight">
             {formatRupiah(summary.totalKeluar)}
           </div>
           <div className="text-xs mt-1.5 font-mono-tabular" style={{ color: 'var(--muted)' }}>
@@ -150,7 +150,7 @@ export function OwnerDashboard({
           </div>
         </div>
 
-        <div className="pt-surface rounded-2xl p-5">
+        <div className="pt-surface pt-card-lift pt-anim-card rounded-2xl p-5" style={{ animationDelay: '150ms' }}>
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold" style={{ color: 'var(--muted)' }}>
               Laba Usaha Bersih
@@ -158,7 +158,8 @@ export function OwnerDashboard({
             <StatusText status={summary.laba >= 0 ? 'Laba' : 'Rugi'} />
           </div>
           <div
-            className="font-mono-tabular text-2xl font-extrabold mt-2 tracking-tight"
+            key={`${period}-laba-${summary.laba}`}
+            className="pt-anim-fade font-mono-tabular text-2xl font-extrabold mt-2 tracking-tight"
             style={{
               color: summary.laba >= 0 ? 'var(--ok-text)' : 'var(--danger-text)',
             }}
@@ -170,7 +171,7 @@ export function OwnerDashboard({
           </div>
         </div>
 
-        <div className="pt-surface rounded-2xl p-5">
+        <div className="pt-surface pt-card-lift pt-anim-card rounded-2xl p-5" style={{ animationDelay: '205ms' }}>
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold" style={{ color: 'var(--muted)' }}>
               Produk Terlaris
@@ -190,24 +191,24 @@ export function OwnerDashboard({
 
       {/* 4 Visualisasi Data Dinamis */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="pt-surface rounded-2xl p-5">
+        <div className="pt-surface pt-anim-card rounded-2xl p-5" style={{ animationDelay: '180ms' }}>
           <h2 className="text-sm font-bold mb-4">Tren Keuangan Bulanan</h2>
           <MonthlyTrendChart data={monthly} />
         </div>
-        <div className="pt-surface rounded-2xl p-5">
+        <div className="pt-surface pt-anim-card rounded-2xl p-5" style={{ animationDelay: '230ms' }}>
           <h2 className="text-sm font-bold mb-4">Produk Terlaris ({period})</h2>
-          <TopProductsChart data={topProducts} />
+          <TopProductsChart key={`prod-${period}`} data={topProducts} />
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="pt-surface rounded-2xl p-5">
+        <div className="pt-surface pt-anim-card rounded-2xl p-5" style={{ animationDelay: '270ms' }}>
           <h2 className="text-sm font-bold mb-4">Sumber Pemasukan per Kanal ({period})</h2>
-          <ChannelChart data={channels} />
+          <ChannelChart key={`ch-${period}`} data={channels} />
         </div>
-        <div className="pt-surface rounded-2xl p-5">
+        <div className="pt-surface pt-anim-card rounded-2xl p-5" style={{ animationDelay: '320ms' }}>
           <h2 className="text-sm font-bold mb-4">Pengeluaran per Kategori ({period})</h2>
-          <ExpenseCategoryChart data={expenseCats} />
+          <ExpenseCategoryChart key={`exp-${period}`} data={expenseCats} />
         </div>
       </div>
 
@@ -245,6 +246,7 @@ export function OwnerDashboard({
               {latestIncomes.map((tr) => (
                 <tr
                   key={tr.id_pemasukan}
+                  className="pt-row-hover"
                   style={{ borderTop: '1px solid var(--border)' }}
                 >
                   <td className="py-2.5 px-3 font-mono-tabular text-xs font-semibold whitespace-nowrap">

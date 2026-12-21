@@ -108,6 +108,10 @@ html[data-theme="oat"] {
   scrollbar-color: var(--border-strong) var(--bg);
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 html, body {
   min-height: 100%;
   background-color: var(--bg);
@@ -116,8 +120,8 @@ html, body {
   line-height: 1.5;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-              color 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .font-mono-tabular {
@@ -170,16 +174,24 @@ textarea:focus-visible {
     background-color: var(--surface);
     border: 1px solid var(--border);
     box-shadow: var(--shadow-sm);
+    transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .pt-surface-alt {
     background-color: var(--surface-alt);
     border: 1px solid var(--border);
+    transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .pt-surface-deep {
     background-color: var(--surface-deep);
     border: 1px solid var(--border);
+    transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .pt-header {
@@ -187,16 +199,46 @@ textarea:focus-visible {
     color: var(--header-text);
     border-bottom: 1px solid var(--border-strong);
     box-shadow: var(--shadow-sm);
+    transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pt-card-lift {
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.22s ease;
+  }
+  .pt-card-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--border-strong);
+  }
+  .pt-card-lift:active {
+    transform: translateY(-1px) scale(0.992);
+  }
+
+  .pt-row-hover {
+    transition: background-color 0.18s ease;
+  }
+  .pt-row-hover:hover {
+    background-color: var(--surface-alt);
   }
 
   .pt-btn-cta {
     background-color: var(--accent);
     color: var(--accent-text);
     border: 1px solid var(--accent-border);
-    transition: background-color 0.16s ease, transform 0.12s ease;
+    transition: background-color 0.18s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
   }
   .pt-btn-cta:hover:not(:disabled) {
     background-color: var(--accent-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(24, 36, 21, 0.22);
+  }
+  .pt-btn-cta:active:not(:disabled) {
+    transform: translateY(0) scale(0.97);
+    box-shadow: none;
   }
   .pt-btn-cta:disabled {
     opacity: 0.5;
@@ -207,10 +249,16 @@ textarea:focus-visible {
     background-color: var(--highlight);
     color: var(--highlight-text);
     border: 1px solid var(--highlight);
-    transition: background-color 0.16s ease, transform 0.12s ease;
+    transition: background-color 0.18s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
   }
   .pt-btn-hi:hover:not(:disabled) {
     background-color: var(--highlight-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 5px 14px rgba(24, 36, 21, 0.2);
+  }
+  .pt-btn-hi:active:not(:disabled) {
+    transform: translateY(0) scale(0.97);
+    box-shadow: none;
   }
   .pt-btn-hi:disabled {
     opacity: 0.5;
@@ -221,10 +269,14 @@ textarea:focus-visible {
     background-color: var(--surface-alt);
     color: var(--text);
     border: 1px solid var(--border-strong);
-    transition: filter 0.16s ease, border-color 0.16s ease;
+    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .pt-btn-neutral:hover:not(:disabled) {
     border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+  .pt-btn-neutral:active:not(:disabled) {
+    transform: translateY(0) scale(0.97);
   }
   .pt-btn-neutral:disabled {
     opacity: 0.5;
@@ -235,10 +287,14 @@ textarea:focus-visible {
     background-color: var(--danger-bg);
     color: var(--danger-text);
     border: 1px solid var(--danger-border);
-    transition: filter 0.16s ease;
+    transition: filter 0.18s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .pt-btn-danger:hover:not(:disabled) {
     filter: brightness(1.06);
+    transform: translateY(-1px);
+  }
+  .pt-btn-danger:active:not(:disabled) {
+    transform: translateY(0) scale(0.97);
   }
 
   .pt-input {
@@ -249,7 +305,11 @@ textarea:focus-visible {
     border-radius: 8px;
     padding: 0.55rem 0.75rem;
     font-size: 0.875rem;
-    transition: border-color 0.15s ease;
+    transition: border-color 0.18s ease, background-color 0.25s ease, color 0.25s ease, box-shadow 0.18s ease;
+  }
+  .pt-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(230, 179, 37, 0.16);
   }
   .pt-input::placeholder {
     color: var(--muted);
@@ -280,32 +340,88 @@ textarea:focus-visible {
   }
 }
 
-/* Modal & Drawer animations */
+/* Page, Card, Modal, Drawer & Micro-interaction animations */
 @keyframes ptFadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
 }
+@keyframes ptPageIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ptCardIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
 @keyframes ptSlideUp {
-  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes ptFloatIn {
+  from { opacity: 0; transform: translateY(22px) scale(0.94); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes ptDrawerIn {
   from { transform: translateX(-100%); }
   to { transform: translateX(0); }
 }
+@keyframes ptDrawerRightIn {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+@keyframes ptDropdownIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
 @keyframes ptToastIn {
-  from { opacity: 0; transform: translateX(24px); }
-  to { opacity: 1; transform: translateX(0); }
+  from { opacity: 0; transform: translateX(28px) scale(0.96); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes ptPop {
+  0% { transform: scale(0.65); }
+  60% { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+@keyframes ptTabBarIn {
+  from { transform: scaleX(0); opacity: 0; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+@keyframes ptIconSwap {
+  from { opacity: 0; transform: rotate(-35deg) scale(0.65); }
+  to { opacity: 1; transform: rotate(0deg) scale(1); }
+}
+@keyframes ptBarGrow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes ptLineDraw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
 }
 
-.pt-anim-fade { animation: ptFadeIn 0.18s ease forwards; }
-.pt-anim-modal { animation: ptSlideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-.pt-anim-drawer { animation: ptDrawerIn 0.24s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; }
-.pt-anim-toast { animation: ptToastIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.pt-anim-fade { animation: ptFadeIn 0.22s ease both; }
+.pt-anim-page { animation: ptPageIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.pt-anim-card { animation: ptCardIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.pt-anim-modal { animation: ptSlideUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.pt-anim-float-in { animation: ptFloatIn 0.32s cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+.pt-anim-drawer { animation: ptDrawerIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.pt-anim-drawer-right { animation: ptDrawerRightIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.pt-anim-dropdown { transform-origin: top center; animation: ptDropdownIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.pt-anim-toast { animation: ptToastIn 0.26s cubic-bezier(0.34, 1.35, 0.64, 1) both; }
+.pt-anim-pop { animation: ptPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.pt-anim-tab-bar { transform-origin: center; animation: ptTabBarIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.pt-anim-icon-swap { animation: ptIconSwap 0.3s cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+.pt-anim-bar-grow { transform-origin: left center; animation: ptBarGrow 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.pt-anim-line-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ptLineDraw 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pt-anim-fade, .pt-anim-modal, .pt-anim-drawer, .pt-anim-toast, .pt-skel {
-    animation: none !important;
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -318,6 +434,10 @@ textarea:focus-visible {
 }
 
 @media print {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
   .no-print {
     display: none !important;
   }

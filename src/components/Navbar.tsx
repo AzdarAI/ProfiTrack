@@ -157,7 +157,7 @@ export function Navbar({
                 ) : null}
                 {active && (
                   <span
-                    className="absolute left-3 right-3 bottom-0 h-[3px] rounded-t"
+                    className="pt-anim-tab-bar absolute left-3 right-3 bottom-0 h-[3px] rounded-t"
                     style={{
                       backgroundColor:
                         theme === 'oat' ? 'var(--header-text)' : 'var(--highlight)',
@@ -183,11 +183,13 @@ export function Navbar({
                 }}
               >
                 <span>Lainnya</span>
-                <ChevronDown className="w-4 h-4" />
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform duration-200 ${moreOpen ? 'rotate-180' : ''}`}
+                />
               </button>
               {moreOpen && (
                 <div
-                  className="absolute left-0 top-[calc(100%-2px)] w-60 pt-surface rounded-xl p-1.5 flex flex-col gap-0.5 z-[150]"
+                  className="pt-anim-dropdown absolute left-0 top-[calc(100%-2px)] w-60 pt-surface rounded-xl p-1.5 flex flex-col gap-0.5 z-[150]"
                   style={{ borderColor: 'var(--border-strong)', color: 'var(--text)' }}
                 >
                   {moreLinks.map((m) => (
@@ -227,7 +229,7 @@ export function Navbar({
           <button
             type="button"
             onClick={onToggleTheme}
-            className="h-9 w-9 rounded-lg flex items-center justify-center border transition-opacity hover:opacity-95"
+            className="h-9 w-9 rounded-lg flex items-center justify-center border transition-all duration-200 hover:scale-105 active:scale-95"
             style={{
               borderColor: 'rgba(220, 229, 211, 0.28)',
               backgroundColor: 'rgba(24, 36, 21, 0.16)',
@@ -237,7 +239,9 @@ export function Navbar({
             }
             title={theme === 'dark' ? 'Warm Oat & Turmeric' : 'Dark Moringa & Gold'}
           >
-            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            <span key={theme} className="pt-anim-icon-swap flex items-center justify-center">
+              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </span>
           </button>
 
           {role !== 'guest' && (
@@ -257,7 +261,8 @@ export function Navbar({
                 <Bell className="w-4 h-4" />
                 {totalUnverified > 0 && (
                   <span
-                    className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full font-mono-tabular text-[10px] font-bold flex items-center justify-center"
+                    key={totalUnverified}
+                    className="pt-anim-pop absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full font-mono-tabular text-[10px] font-bold flex items-center justify-center"
                     style={{
                       backgroundColor: 'var(--accent)',
                       color: 'var(--accent-text)',
@@ -284,11 +289,13 @@ export function Navbar({
                   }}
                 >
                   <span>{firstName}</span>
-                  <ChevronDown className="w-3.5 h-3.5" />
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${profileOpen ? 'rotate-180' : ''}`}
+                  />
                 </button>
                 {profileOpen && (
                   <div
-                    className="absolute right-0 top-[calc(100%+6px)] w-60 pt-surface rounded-xl p-1.5 z-[150]"
+                    className="pt-anim-dropdown absolute right-0 top-[calc(100%+6px)] w-60 pt-surface rounded-xl p-1.5 z-[150]"
                     style={{ borderColor: 'var(--border-strong)', color: 'var(--text)' }}
                   >
                     <div
@@ -348,7 +355,8 @@ export function Navbar({
                   <span>Keranjang</span>
                   {cartCount > 0 && (
                     <span
-                      className="min-w-[18px] h-[18px] px-1 rounded-full font-mono-tabular text-[10px] font-bold flex items-center justify-center"
+                      key={cartCount}
+                      className="pt-anim-pop min-w-[18px] h-[18px] px-1 rounded-full font-mono-tabular text-[10px] font-bold flex items-center justify-center"
                       style={{
                         backgroundColor: 'var(--accent)',
                         color: 'var(--accent-text)',
@@ -444,7 +452,8 @@ export function Navbar({
                   <ShoppingCart className="w-4 h-4" />
                   {cartCount > 0 && (
                     <span
-                      className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full font-mono-tabular text-[10px] font-bold flex items-center justify-center"
+                      key={cartCount}
+                      className="pt-anim-pop absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full font-mono-tabular text-[10px] font-bold flex items-center justify-center"
                       style={{
                         backgroundColor: 'var(--accent)',
                         color: 'var(--accent-text)',
